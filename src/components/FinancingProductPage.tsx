@@ -1,8 +1,7 @@
-import Image from "next/image";
-import Link from "next/link";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { Reveal, StaggerChildren } from "@/components/ScrollAnimations";
 import PageBanner from "@/components/PageBanner";
+import ProductLineupGrid from "@/components/ProductLineupGrid";
 import { Icon } from "@/components/icons";
 import EligibilitySection from "@/components/EligibilitySection";
 import LoanCalculator from "@/components/LoanCalculator";
@@ -137,43 +136,16 @@ export default function FinancingProductPage({
               )}
             </Reveal>
 
-            <StaggerChildren className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 md:gap-6">
-              {products.map((d, i) => {
-                const src = imgUrl(d.image, d.imageUrl);
-                return (
-                  <div key={i} className="group relative bg-white rounded-2xl overflow-hidden flex flex-col shadow-[0_20px_60px_-30px_rgba(0,0,0,0.5)] transition-transform duration-300 hover:-translate-y-1">
-                    <div className="relative aspect-[16/10] bg-[#f4f6fb] overflow-hidden">
-                      {src && (
-                        <Image
-                          src={src}
-                          alt={d.name || ""}
-                          fill
-                          sizes="(max-width: 1024px) 50vw, 25vw"
-                          className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
-                          unoptimized
-                        />
-                      )}
-                    </div>
-                    <div className="p-4 md:p-6 flex flex-col flex-1">
-                      <h3 className="text-[15px] sm:text-[17px] md:text-[19px] font-bold text-[#0d2461] mb-2 leading-snug">
-                        {d.name}
-                      </h3>
-                      <p className="text-[12px] md:text-[13.5px] text-[var(--text-secondary)] leading-relaxed mb-5 flex-1">
-                        {d.desc}
-                      </p>
-                      <a
-                        href={lz(d.applyHref)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center px-4 py-2.5 bg-[#EE4720] text-white text-[13px] md:text-[13.5px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33] w-full"
-                      >
-                        {hero?.applyLabel || "Apply Now"}
-                      </a>
-                    </div>
-                  </div>
-                );
-              })}
-            </StaggerChildren>
+            <ProductLineupGrid
+              items={products.map((d) => ({
+                name: d.name || "",
+                desc: d.desc,
+                img: imgUrl(d.image, d.imageUrl),
+                href: lz(d.applyHref),
+              }))}
+              applyLabel={hero?.applyLabel || "Apply Now"}
+              unoptimized
+            />
           </div>
         </section>
       )}

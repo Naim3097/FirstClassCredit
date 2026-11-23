@@ -122,6 +122,7 @@ export default async function FinancingHPMs() {
         disclaimer="*Tertakluk kepada terma & syarat"
         image="/moped-bike-2.jpg"
         mobileImage="/moped-mobile-view.jpg"
+        mobilePosition="center 72%"
       >
         <a
           href="/ms/apply"

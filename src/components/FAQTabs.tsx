@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import FAQAccordion, { type FAQItem } from "./FAQAccordion";
 import type { Locale } from "@/lib/locale";
 
@@ -11,6 +11,11 @@ interface FAQTabsProps {
   /** Classes applied to the panel that wraps the accordion. */
   panelClassName?: string;
   locale?: Locale;
+  /**
+   * Keep the tab bar pinned under the navbar on phones while scrolling a long
+   * list (Resources), so readers can switch category without scrolling back up.
+   */
+  stickyTabs?: boolean;
 }
 
 const TAB_LABELS = {
@@ -34,8 +39,21 @@ export default function FAQTabs({
   smartphoneMessage,
   panelClassName = "",
   locale = "en",
+  stickyTabs = false,
 }: FAQTabsProps) {
   const [tab, setTab] = useState<TabKey>("motorcycle");
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  const select = (key: TabKey) => {
+    setTab(key);
+    // With a pinned tab bar, switching while scrolled down jumps back to the
+    // start of the new list instead of leaving the reader mid-way.
+    const el = rootRef.current;
+    if (stickyTabs && el) {
+      const top = el.getBoundingClientRect().top;
+      if (top < 0) window.scrollTo({ top: window.scrollY + top - 88, behavior: "smooth" });
+    }
+  };
   const L = TAB_LABELS[locale];
   const tabs: { key: TabKey; label: string }[] = [
     { key: "motorcycle", label: L.motorcycle },
@@ -45,27 +63,35 @@ export default function FAQTabs({
   const items = tab === "motorcycle" ? motorcycleItems : smartphoneItems;
 
   return (
-    <div>
-      {/* Tab switcher */}
-      <div className="flex flex-wrap gap-2.5 sm:gap-3 mb-6">
+    <div ref={rootRef}>
+      {/* Tab switcher — a two-up segmented control on phones, pills from sm */}
+      <div
+        className={`mb-6 ${
+          stickyTabs
+            ? "sticky top-[73px] z-20 -mx-5 px-5 py-2 bg-white/95 backdrop-blur sm:static sm:mx-0 sm:px-0 sm:py-0 sm:bg-transparent sm:backdrop-blur-none"
+            : ""
+        }`}
+      >
+      <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-white border border-[#e2e6ef] sm:flex sm:flex-wrap sm:gap-3 sm:p-0 sm:rounded-none sm:bg-transparent sm:border-0">
         {tabs.map((t) => {
           const active = tab === t.key;
           return (
             <button
               key={t.key}
               type="button"
-              onClick={() => setTab(t.key)}
+              onClick={() => select(t.key)}
               aria-pressed={active}
-              className={`px-4 sm:px-5 py-2.5 rounded-full text-[13px] sm:text-[14px] font-semibold transition-all duration-300 ${
+              className={`px-3 sm:px-5 py-2.5 rounded-xl sm:rounded-full text-[12.5px] sm:text-[14px] leading-snug font-semibold transition-all duration-300 ${
                 active
                   ? "bg-[#2C76BB] text-white shadow-[0_8px_20px_-8px_rgba(44,118,187,0.65)]"
-                  : "bg-white text-[#272A33]/65 border border-[#e2e6ef] hover:text-[#2C76BB] hover:border-[#2C76BB]/40"
+                  : "text-[#272A33]/65 hover:text-[#2C76BB] sm:bg-white sm:border sm:border-[#e2e6ef] sm:hover:border-[#2C76BB]/40"
               }`}
             >
               {t.label}
             </button>
           );
         })}
+      </div>
       </div>
 
       {items ? (

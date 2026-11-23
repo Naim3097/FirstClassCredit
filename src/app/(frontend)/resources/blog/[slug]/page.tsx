@@ -122,7 +122,7 @@ export default async function BlogPostPage({
   return (
     <>
       {/* Hero */}
-      <section className="relative bg-[#0d2461] pt-10 md:pt-18 pb-16 md:pb-20 overflow-hidden">
+      <section className="relative bg-[#0d2461] pt-9 md:pt-18 pb-16 md:pb-20 overflow-hidden">
         <div className="absolute inset-0 opacity-25 pointer-events-none" style={{ backgroundImage: `url(${image})`, backgroundSize: "cover", backgroundPosition: "center" }} aria-hidden />
         <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(180deg, #0d2461 0%, rgba(13,36,97,0.7) 60%, #0d2461 100%)" }} aria-hidden />
         <div className="relative max-w-[840px] mx-auto px-5 md:px-10">
@@ -132,7 +132,7 @@ export default async function BlogPostPage({
           <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-[2.5px] text-[#47A7DD] mb-3">
             Blog · {readingTime}
           </p>
-          <h1 className="text-[28px] md:text-[40px] lg:text-[46px] font-bold text-white leading-[1.15] tracking-[-0.02em]">
+          <h1 className="max-sm:text-[27px]! font-bold text-white">
             {title}
           </h1>
         </div>

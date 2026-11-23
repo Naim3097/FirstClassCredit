@@ -90,7 +90,7 @@ export default function LoanCalculator({
           step={step}
           value={amount}
           onChange={(e) => setAmount(Number(e.target.value))}
-          className="w-full h-1.5 bg-border rounded-full appearance-none cursor-pointer accent-blue"
+          className="fcc-range w-full cursor-pointer"
         />
         <div className="text-3xl font-semibold text-dark-blue mt-3">
           RM {amount.toLocaleString()}

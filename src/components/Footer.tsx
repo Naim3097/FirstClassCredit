@@ -146,7 +146,7 @@ export default function Footer({
             <p className="text-[11px] font-semibold uppercase tracking-[1.5px] text-white mb-5">
               {t.navigate}
             </p>
-            <nav className="flex flex-col gap-2.5">
+            <nav className="flex flex-col gap-1 sm:gap-2.5 [&>a]:py-1.5 sm:[&>a]:py-0">
               <Link href={lh("/")} className="text-[14px] hover:text-white transition-colors">
                 {t.home}
               </Link>

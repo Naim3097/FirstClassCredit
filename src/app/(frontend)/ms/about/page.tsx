@@ -3,7 +3,11 @@ import Link from "next/link";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { HeroReveal, Reveal } from "@/components/ScrollAnimations";
 import PartnerSection from "@/components/about/PartnerSection";
-import { BANNER_MIN_H_LG } from "@/components/bannerSizing";
+import {
+  BANNER_MIN_H_LG,
+  PHONE_HERO_COPY_PAD,
+  PHONE_HERO_MEDIA,
+} from "@/components/bannerSizing";
 import { getAboutPartner } from "@/lib/content";
 
 export default async function AboutMs() {
@@ -20,18 +24,18 @@ export default async function AboutMs() {
         <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
           <div className={`grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-0 ${BANNER_MIN_H_LG}`}>
             {/* Left: text */}
-            <HeroReveal className="pt-12 md:pt-16 pb-10 md:pb-12 lg:py-10 self-center">
-              <p className="text-[11px] font-semibold uppercase tracking-[3px] text-[#47A7DD] mb-5">
+            <HeroReveal className={`${PHONE_HERO_COPY_PAD} md:pt-16 md:pb-12 lg:py-10 self-center`}>
+              <p className="text-[11px] font-semibold uppercase tracking-[2px] md:tracking-[3px] text-[#47A7DD] mb-3 md:mb-5">
                 Tentang kami
               </p>
-              <h1 className="lg:text-[38px]! xl:text-[44px]! font-bold text-white mb-5">
+              <h1 className="max-md:text-[30px]! lg:text-[38px]! xl:text-[44px]! font-bold text-white mb-4 md:mb-5">
                 Rakan yang Anda Percayai dalam Perkhidmatan Pembiayaan
               </h1>
-              <p className="text-[15px] md:text-[16px] text-white/70 max-w-[440px] mb-8 leading-[1.65]">
+              <p className="text-[15px] md:text-[16px] text-white/70 max-w-[440px] mb-6 md:mb-8 leading-[1.65]">
                 Sama ada anda ingin menaik taraf motosikal atau smartphone, kami bantu rakyat Malaysia mencapai impian mereka dengan pembiayaan Sewa Beli yang fleksibel, telus dan boleh dipercayai.
               </p>
-              {/* Trust badges */}
-              <div className="flex flex-col sm:flex-row gap-5 sm:gap-8">
+              {/* Trust badges — a compact 3-up row on phones */}
+              <div className="grid grid-cols-3 gap-3 sm:flex sm:flex-row sm:gap-8 [&>div]:flex-col [&>div]:items-start [&>div]:gap-2 sm:[&>div]:flex-row sm:[&>div]:items-center sm:[&>div]:gap-3 [&_span]:text-[11.5px] sm:[&_span]:text-[12px]">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
                     <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#47A7DD" strokeWidth="1.8">
@@ -59,8 +63,9 @@ export default async function AboutMs() {
               </div>
             </HeroReveal>
 
-            {/* Right: photo — mobile (below text) + lg (side column) */}
-            <div className="relative flex items-end lg:pt-10">
+            {/* Right: photo — tablet (below text) + lg (side column).
+                Phones use the full-width strip after this container. */}
+            <div className="relative hidden md:flex items-end lg:pt-10">
               <div className="relative flex-1 min-w-0 h-[280px] sm:h-[360px] lg:h-full lg:ml-8 rounded-t-[2rem] overflow-hidden">
                 <Image
                   src="/about-hero.jpg"
@@ -74,15 +79,32 @@ export default async function AboutMs() {
             </div>
           </div>
         </div>
+
+        {/* Phones: the photo follows the copy as a 16:9 strip */}
+        <div className={`relative ${PHONE_HERO_MEDIA}`} aria-hidden>
+          <Image
+            src="/about-hero.jpg"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover"
+            style={{ objectPosition: "center 30%" }}
+            priority
+          />
+          <div
+            className="absolute inset-0"
+            style={{ background: "linear-gradient(180deg, #0d2461 0%, rgba(13,36,97,0) 38%)" }}
+          />
+        </div>
       </section>
 
       {/* ===== AB-S02 STORY + STATS ===== */}
-      <section className="py-20 md:py-28 bg-white">
+      <section className="py-14 md:py-20 lg:py-28 bg-white">
         <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
             {/* Left: story */}
             <Reveal>
-              <p className="text-[20px] md:text-[26px] font-bold text-[#0d2461] leading-[1.38] mb-6">
+              <p className="text-[20px] md:text-[26px] font-bold text-[#0d2461] leading-[1.38]! mb-5 md:mb-6">
                 Di First Class Credit, kami percaya mencapai impian anda sepatutnya menjadi detik yang membanggakan, bukannya beban kewangan.
               </p>
               <p className="text-[14px] md:text-[15px] text-[#555] leading-[1.8] mb-3">
@@ -145,9 +167,9 @@ export default async function AboutMs() {
       </section>
 
       {/* ===== AB-S03 WHY FCC ===== */}
-      <section className="py-20 md:py-28 bg-[#f8f8f5]">
+      <section className="py-14 md:py-20 lg:py-28 bg-[#f8f8f5]">
         <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
-          <Reveal className="text-center mb-12 md:mb-14">
+          <Reveal className="text-center mb-9 md:mb-14">
             <p className="text-[11px] font-semibold uppercase tracking-[3px] text-[#F18F33] mb-3">
               Kelebihan kami
             </p>
@@ -157,7 +179,7 @@ export default async function AboutMs() {
             <div className="w-10 h-0.5 bg-[#0d2461] mx-auto" />
           </Reveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-10">
             {[
               {
                 icon: (
@@ -197,12 +219,15 @@ export default async function AboutMs() {
               },
             ].map((item, i) => (
               <Reveal key={item.title} delay={i * 0.07}>
-                <div className="flex flex-col items-center text-center sm:items-start sm:text-left">
-                  <div className="w-14 h-14 rounded-full bg-[#e8eaf6] flex items-center justify-center mb-5">
+                {/* Phones: icon-left list rows; from sm: stacked cards */}
+                <div className="flex flex-row items-start gap-4 text-left sm:flex-col sm:gap-0">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#e8eaf6] flex items-center justify-center flex-shrink-0 sm:mb-5">
                     {item.icon}
                   </div>
-                  <h3 className="text-[15px] font-bold text-[#0d2461] mb-2">{item.title}</h3>
-                  <p className="text-[13px] text-[#555] leading-[1.75]">{item.desc}</p>
+                  <div className="min-w-0">
+                    <h3 className="text-[15px] font-bold text-[#0d2461] mb-1.5 sm:mb-2">{item.title}</h3>
+                    <p className="text-[13.5px] sm:text-[13px] text-[#555] leading-[1.75]">{item.desc}</p>
+                  </div>
                 </div>
               </Reveal>
             ))}
@@ -211,7 +236,7 @@ export default async function AboutMs() {
       </section>
 
       {/* ===== AB-S04 MISSION ===== */}
-      <section className="relative py-28 md:py-36 overflow-hidden">
+      <section className="relative py-20 md:py-28 lg:py-36 overflow-hidden">
         {/* Background image */}
         <div className="absolute inset-0">
           <Image
@@ -232,7 +257,7 @@ export default async function AboutMs() {
             </p>
           </Reveal>
           <Reveal y={40} delay={0.12} duration={0.9}>
-            <p className="text-[24px] md:text-[32px] lg:text-[40px] font-bold text-white leading-[1.3] max-w-[860px] tracking-[-0.02em]">
+            <p className="text-[21px] sm:text-[24px] md:text-[32px] lg:text-[40px] font-bold text-white leading-[1.35]! max-w-[860px] tracking-[-0.02em]">
               Memperkasakan rakyat Malaysia menerusi penyelesaian kewangan inklusif yang memacu mobiliti, hubungan digital dan pertumbuhan ekonomi.
             </p>
           </Reveal>
@@ -243,11 +268,11 @@ export default async function AboutMs() {
       </section>
 
       {/* ===== AB-S05 VALUES ===== */}
-      <section className="py-20 md:py-28 bg-white">
+      <section className="py-14 md:py-20 lg:py-28 bg-white">
         <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
 
           {/* Header */}
-          <Reveal className="mb-10 md:mb-14">
+          <Reveal className="mb-8 md:mb-14">
             <p className="text-[11px] font-semibold uppercase tracking-[3px] text-[#F18F33] mb-4">
               Nilai kami
             </p>
@@ -302,9 +327,9 @@ export default async function AboutMs() {
                     {/* Left accent bar */}
                     <div className="w-1 flex-shrink-0" style={{ backgroundColor: v.accentColor }} />
                     {/* Icon */}
-                    <div className="flex items-center justify-center px-5 py-5 flex-shrink-0">
+                    <div className="flex items-center justify-center px-4 sm:px-5 py-5 flex-shrink-0">
                       <div
-                        className="w-12 h-12 rounded-full flex items-center justify-center"
+                        className="w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center"
                         style={{ backgroundColor: v.iconBg }}
                       >
                         {v.icon}
@@ -313,7 +338,7 @@ export default async function AboutMs() {
                     {/* Divider */}
                     <div className="w-px bg-[#eef0f5] self-stretch flex-shrink-0" />
                     {/* Text */}
-                    <div className="px-5 py-5 flex flex-col gap-1.5 flex-1 min-w-0">
+                    <div className="px-4 sm:px-5 py-5 flex flex-col gap-1.5 flex-1 min-w-0">
                       <h3 className="text-[14px] md:text-[15px] font-bold text-[#0d2461]">{v.title}</h3>
                       <p className="text-[13px] md:text-[14px] text-[#555] leading-[1.7]">{v.desc}</p>
                     </div>
@@ -374,7 +399,7 @@ export default async function AboutMs() {
       />
 
       {/* ===== AB-S06 CTA ===== */}
-      <section className="py-16 md:py-20" style={{ background: "linear-gradient(135deg, #0d2461 0%, #1a3a7c 40%, #2C76BB 100%)" }}>
+      <section className="py-14 md:py-20" style={{ background: "linear-gradient(135deg, #0d2461 0%, #1a3a7c 40%, #2C76BB 100%)" }}>
         <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
             <div className="flex items-start gap-5">

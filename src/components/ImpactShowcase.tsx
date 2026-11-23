@@ -133,7 +133,7 @@ function StatCard({ stat }: { stat: ImpactStat }) {
   const navy = stat.variant === "navy";
   return (
     <div
-      className={`relative rounded-xl px-4 md:px-5 py-5 lg:py-4 flex items-center gap-3 md:gap-4 min-h-[110px] lg:min-h-0 overflow-hidden ${
+      className={`relative rounded-xl px-4 md:px-5 py-4 sm:py-5 lg:py-4 flex flex-col items-start sm:flex-row sm:items-center gap-3 md:gap-4 sm:min-h-[110px] lg:min-h-0 overflow-hidden ${
         navy ? "bg-[#0d2461]" : "bg-[#E8F1FB]"
       }`}
     >
@@ -155,7 +155,7 @@ function StatCard({ stat }: { stat: ImpactStat }) {
               {stat.value}
             </p>
             <p
-              className={`text-[11.5px] md:text-[12px] mt-1.5 lg:mt-0 leading-snug ${
+              className={`text-[12px] mt-1.5 lg:mt-0 leading-snug ${
                 navy ? "text-white/70" : "text-[#272A33]/65"
               }`}
             >
@@ -200,7 +200,7 @@ export default function ImpactShowcase({
   const service = services.find((s) => s.key === active) ?? services[0];
 
   return (
-    <section className="py-20 md:py-28 bg-white">
+    <section className="py-16 md:py-24 lg:py-28 bg-white">
       <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
         {/* Header */}
         <Reveal className="mb-9 md:mb-12 max-w-2xl">
@@ -208,8 +208,8 @@ export default function ImpactShowcase({
             {eyebrow}
           </p>
 
-          {/* Segmented service toggle */}
-          <div className="inline-flex p-1 rounded-full bg-[#F1F4F9] border border-[#e2e6ef] mb-6">
+          {/* Segmented service toggle — full width with equal halves on phones */}
+          <div className="flex w-full sm:inline-flex sm:w-auto p-1 rounded-2xl sm:rounded-full bg-[#F1F4F9] border border-[#e2e6ef] mb-6">
             {services.map((s) => {
               const isActive = s.key === active;
               return (
@@ -218,7 +218,7 @@ export default function ImpactShowcase({
                   type="button"
                   onClick={() => setActive(s.key)}
                   aria-pressed={isActive}
-                  className={`px-4 sm:px-5 py-2 rounded-full text-[12.5px] sm:text-[13.5px] font-semibold transition-all duration-300 ${
+                  className={`flex-1 sm:flex-none px-3 sm:px-5 py-2.5 sm:py-2 rounded-xl sm:rounded-full text-[12.5px] sm:text-[13.5px] leading-snug font-semibold transition-all duration-300 ${
                     isActive
                       ? "bg-[#0d2461] text-white shadow-[0_8px_18px_-8px_rgba(13,36,97,0.6)]"
                       : "text-[#272A33]/60 hover:text-[#0d2461]"

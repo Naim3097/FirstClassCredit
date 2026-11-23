@@ -107,21 +107,25 @@ export default function EligibilitySection({
               {rows.map((row, i) => (
                 <div
                   key={`${row.label}-${i}`}
-                  className={`flex items-center gap-0 ${i < rows.length - 1 ? "border-b border-[#eef0f5]" : ""}`}
+                  className={`flex items-start sm:items-stretch ${i < rows.length - 1 ? "border-b border-[#eef0f5]" : ""}`}
                 >
-                  <div className="flex items-center justify-center px-5 md:px-7 py-5 md:py-6 flex-shrink-0">
-                    <div className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#e8eaf6] flex items-center justify-center text-[#0d2461]">
+                  <div className="flex items-center justify-center pl-5 pr-4 sm:px-5 md:px-7 py-5 md:py-6 flex-shrink-0">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full bg-[#e8eaf6] flex items-center justify-center text-[#0d2461]">
                       <Icon name={row.icon} size={20} />
                     </div>
                   </div>
-                  <div className="w-px self-stretch bg-[#eef0f5] flex-shrink-0" />
-                  <div className="px-5 md:px-7 py-5 md:py-6 w-[140px] md:w-[180px] flex-shrink-0">
-                    <span className="text-[13px] md:text-[15px] font-bold text-[#0d2461]">
-                      {row.label}
-                    </span>
-                  </div>
-                  <div className="px-4 md:px-6 py-5 md:py-6 flex-1 text-[13px] md:text-[14px] text-[#555] leading-snug">
-                    {row.value}
+                  <div className="hidden sm:block w-px self-stretch bg-[#eef0f5] flex-shrink-0" />
+                  {/* Phones: label above value, using the full row width.
+                      From sm: label and value side by side as table cells. */}
+                  <div className="flex-1 min-w-0 py-5 pr-5 sm:p-0 sm:flex sm:items-center">
+                    <div className="sm:px-5 md:px-7 sm:py-5 md:py-6 sm:w-[150px] md:w-[180px] sm:flex-shrink-0">
+                      <span className="block text-[14px] sm:text-[13px] md:text-[15px] font-bold text-[#0d2461]">
+                        {row.label}
+                      </span>
+                    </div>
+                    <div className="mt-1 sm:mt-0 sm:px-4 md:px-6 sm:py-5 md:py-6 sm:flex-1 text-[14px] sm:text-[13px] md:text-[14px] text-[#555] leading-relaxed sm:leading-snug">
+                      {row.value}
+                    </div>
                   </div>
                 </div>
               ))}

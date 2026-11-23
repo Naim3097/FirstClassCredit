@@ -109,6 +109,7 @@ export default async function FinancingHP() {
         disclaimer="*T&C apply"
         image="/moped-bike-2.jpg"
         mobileImage="/moped-mobile-view.jpg"
+        mobilePosition="center 72%"
       >
         <a
           href="/apply"

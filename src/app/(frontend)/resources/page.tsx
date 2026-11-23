@@ -125,7 +125,6 @@ export default async function Resources() {
         title="Learn & Explore"
         body="Your complete guide to understanding hire purchase financing, improving your credit profile, and making smart decisions for your motorcycle or smartphone upgrade."
         image="/woman-hold-phone-about-us-2.jpg"
-        mobileImageClassName="object-[70%_center]"
       >
         <a
           href="/apply"
@@ -143,9 +142,9 @@ export default async function Resources() {
         </Link>
       </PageBanner>
 
-      <section className="py-20 md:py-[100px] bg-[#f7f4ef]">
+      <section className="py-14 md:py-20 lg:py-[100px] bg-[#f7f4ef]">
         <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
-          <div className="mb-10">
+          <div className="mb-7 md:mb-10">
             <p className="text-xs font-semibold uppercase tracking-[2px] text-blue mb-3">
               Blog
             </p>
@@ -153,7 +152,7 @@ export default async function Resources() {
               Latest Articles
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
             {posts.map((post) => (
               <Link
                 key={post.slug}
@@ -169,7 +168,7 @@ export default async function Resources() {
                     unoptimized
                   />
                 </div>
-                <div className="p-6 md:p-8">
+                <div className="p-5 sm:p-6 md:p-8">
                   <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-[#2C76BB] mb-2">
                     {post.readingTime}
                   </p>
@@ -189,9 +188,9 @@ export default async function Resources() {
         </div>
       </section>
 
-      <section id="faq" className="py-20 md:py-[100px] bg-white">
+      <section id="faq" className="py-14 md:py-20 lg:py-[100px] bg-white">
         <div className="max-w-[800px] mx-auto px-5 md:px-10 lg:px-16">
-          <div className="text-center mb-10">
+          <div className="text-center mb-7 md:mb-10">
             <p className="text-xs font-semibold uppercase tracking-[2px] text-blue mb-3">
               Frequently Asked Questions
             </p>
@@ -200,13 +199,14 @@ export default async function Resources() {
             </h2>
           </div>
           <FAQTabs
+            stickyTabs
             motorcycleItems={motorcycleFAQItems}
             smartphoneItems={smartphoneFAQItems}
           />
         </div>
       </section>
 
-      <section className="py-20 md:py-24" style={{ background: "linear-gradient(135deg, #0d2461 0%, #1a3a7c 40%, #2C76BB 100%)" }}>
+      <section className="py-14 md:py-20 lg:py-24" style={{ background: "linear-gradient(135deg, #0d2461 0%, #1a3a7c 40%, #2C76BB 100%)" }}>
         <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16 text-center">
           <h2 className="text-2xl md:text-[2rem] font-semibold text-white mb-8">
             Still Have Questions?
@@ -214,7 +214,7 @@ export default async function Resources() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center px-8 py-4 bg-orange text-white font-semibold rounded-lg transition-all duration-300 hover:bg-tangerine hover:scale-[1.02]"
+              className="inline-flex w-full sm:w-auto items-center justify-center px-8 py-4 bg-orange text-white font-semibold rounded-lg transition-all duration-300 hover:bg-tangerine hover:scale-[1.02]"
             >
               Contact Us
             </Link>
@@ -222,7 +222,7 @@ export default async function Resources() {
               href="/apply"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center px-8 py-[14px] border-2 border-white/30 text-white font-semibold rounded-lg transition-all duration-300 hover:bg-white/10"
+              className="inline-flex w-full sm:w-auto items-center justify-center px-8 py-[14px] border-2 border-white/30 text-white font-semibold rounded-lg transition-all duration-300 hover:bg-white/10"
             >
               Apply Now
             </a>

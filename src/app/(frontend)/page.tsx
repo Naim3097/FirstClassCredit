@@ -172,7 +172,7 @@ export default async function Home() {
       />
 
       {/* ===== FAQ ===== */}
-      <section className="pt-20 md:pt-28 pb-6 md:pb-8 bg-[#f7f4ef]">
+      <section className="pt-16 md:pt-24 lg:pt-28 pb-6 md:pb-8 bg-[#f7f4ef]">
         <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
             <Reveal className="lg:col-span-4">

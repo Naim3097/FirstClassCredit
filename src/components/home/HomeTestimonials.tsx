@@ -24,17 +24,17 @@ export default function HomeTestimonials({
   const borderColors = ["border-[#2C76BB]", "border-[#F18F33]"];
 
   return (
-    <section className="py-24 md:py-32 bg-white">
+    <section className="py-16 md:py-24 lg:py-32 bg-white">
       <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
         <Reveal>
-          <p className="text-[11px] font-semibold uppercase tracking-[2px] text-[var(--text-muted)] mb-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[2px] text-[var(--text-muted)] mb-7 md:mb-10">
             {eyebrow}
           </p>
         </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
           <Reveal>
-            <blockquote className="text-[22px] md:text-[28px] font-light text-[#272A33] leading-[1.4] tracking-[-0.01em]">
+            <blockquote className="text-[19px] sm:text-[22px] md:text-[28px] font-light text-[#272A33] leading-[1.45] tracking-[-0.01em]">
               &ldquo;{lead.quote}&rdquo;
             </blockquote>
             <div className="mt-6 flex items-center gap-3">

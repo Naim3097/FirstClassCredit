@@ -107,6 +107,50 @@ p {
   scroll-margin-top: 80px;
 }
 
+/* ── Loan calculator slider ───────────────────────────────────────
+   Thin 6px track, but a 28px-tall input and a 22px thumb so it is easy
+   to drag with a finger. */
+.fcc-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  background: transparent;
+}
+.fcc-range:focus-visible {
+  outline: 2px solid #2c76bb;
+  outline-offset: 2px;
+  border-radius: 9999px;
+}
+.fcc-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-border);
+}
+.fcc-range::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-border);
+}
+.fcc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 9999px;
+  background: #2c76bb;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(13, 36, 97, 0.3);
+}
+.fcc-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #2c76bb;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(13, 36, 97, 0.3);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

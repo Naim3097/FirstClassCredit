@@ -74,7 +74,7 @@ const ICONS = {
 export default function WhyFinanceWithUs({ locale = "en" }: { locale?: Locale }) {
   const t = COPY[locale];
   return (
-    <section className="relative py-20 md:py-28 bg-[#0d2461] overflow-hidden">
+    <section className="relative py-16 md:py-24 lg:py-28 bg-[#0d2461] overflow-hidden">
       <div className="absolute inset-0 pointer-events-none" aria-hidden>
         <Image
           src="/home-hero.jpg"
@@ -102,7 +102,7 @@ export default function WhyFinanceWithUs({ locale = "en" }: { locale?: Locale })
             <Reveal
               key={r.icon}
               delay={0.06 * i}
-              className="bg-white rounded-2xl p-7 md:p-9 border border-[#eef0f5] flex gap-5"
+              className="bg-white rounded-2xl p-6 sm:p-7 md:p-9 border border-[#eef0f5] flex gap-4 sm:gap-5"
             >
               <div className="w-12 h-12 rounded-full bg-[#E8F1FB] flex items-center justify-center flex-shrink-0">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2C76BB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

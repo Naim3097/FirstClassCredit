@@ -79,7 +79,7 @@ export default function Navbar({ services }: { services?: NavServices }) {
   // (client feedback). It is sticky rather than fixed, so it takes up its own
   // 72px and page banners start below it instead of underneath it.
   const linkClass = (active: boolean) =>
-    `text-[14px] font-medium transition-colors duration-300 ${
+    `text-[14px] font-medium whitespace-nowrap transition-colors duration-300 ${
       active ? "text-[#2C76BB]" : "text-[#272A33] hover:text-[#2C76BB]"
     }`;
 
@@ -98,13 +98,13 @@ export default function Navbar({ services }: { services?: NavServices }) {
             alt="First Class Credit"
             width={160}
             height={50}
-            className="h-7 lg:h-10 w-auto object-contain"
+            className="h-7 lg:h-9 xl:h-10 w-auto object-contain"
             priority
           />
         </Link>
 
         {/* Desktop links */}
-        <div className="hidden lg:flex items-center gap-7">
+        <div className="hidden lg:flex items-center gap-5 xl:gap-7">
           {/* Home */}
           <Link href={homeHref} className={linkClass(pathname === homeHref)}>
             {t.home}
@@ -114,7 +114,7 @@ export default function Navbar({ services }: { services?: NavServices }) {
           <div className="relative group">
             <button
               type="button"
-              className={`flex items-center gap-1.5 text-[14px] font-medium transition-colors duration-300 ${
+              className={`flex items-center gap-1.5 text-[14px] font-medium whitespace-nowrap transition-colors duration-300 ${
                 servicesActive
                   ? "text-[#2C76BB]"
                   : "text-[#272A33] group-hover:text-[#2C76BB]"
@@ -186,7 +186,7 @@ export default function Navbar({ services }: { services?: NavServices }) {
             href={applyHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center px-5 py-2 bg-[#EE4720] text-white text-[14px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33]"
+            className="inline-flex items-center justify-center px-4 xl:px-5 py-2 bg-[#EE4720] text-white text-[14px] font-semibold rounded-lg whitespace-nowrap transition-all duration-300 hover:bg-[#F18F33]"
           >
             {t.apply}
           </a>
@@ -341,7 +341,7 @@ export default function Navbar({ services }: { services?: NavServices }) {
           <Link
             href={otherHref}
             onClick={() => setOpen(false)}
-            className="mt-5 inline-flex items-center gap-2 text-[15px] font-semibold text-[#272A33]/70 hover:text-[#2C76BB] w-fit"
+            className="mt-4 py-2 inline-flex items-center gap-2 text-[15px] font-semibold text-[#272A33]/70 hover:text-[#2C76BB] w-fit"
             style={{
               transitionDelay: open ? `${(t.links.length + 3) * 60}ms` : "0ms",
               opacity: open ? 1 : 0,

@@ -37,6 +37,7 @@ export default async function ContactMs() {
         body="Sama ada anda ingin tahu lebih lanjut tentang pilihan pembiayaan kami atau perlukan bantuan dengan permohonan anda, kami sentiasa bersedia membantu. Hubungi kami hari ini!"
         image="/contact-us-new.jpg"
         mobileImage="/contact-us-new-mobile.jpg"
+        mobilePosition="center 70%"
       >
         <Link
           href="#contact-form"

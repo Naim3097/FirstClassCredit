@@ -37,6 +37,7 @@ export default async function Contact() {
         body="Whether you are curious about our financing options or need a hand with your application, we are always here to help. Reach out to us today!"
         image="/contact-us-new.jpg"
         mobileImage="/contact-us-new-mobile.jpg"
+        mobilePosition="center 70%"
       >
         <Link
           href="#contact-form"

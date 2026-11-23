@@ -1,10 +1,6 @@
 import Image from "next/image";
 import { HeroReveal } from "@/components/ScrollAnimations";
-import {
-  BANNER_MIN_H,
-  BANNER_MOBILE_MIN_H,
-  BANNER_PORTRAIT_MOBILE_MIN_H,
-} from "@/components/bannerSizing";
+import { BANNER_MIN_H, PHONE_HERO_MEDIA } from "@/components/bannerSizing";
 
 /** Navy fade over a photo, so white copy on the left stays legible. */
 const PHOTO_FADE =
@@ -17,9 +13,47 @@ const PHOTO_FADE =
 const ARTWORK_FADE =
   "linear-gradient(90deg, #253A7D 0%, rgba(37,58,125,0.92) 40%, rgba(37,58,125,0) 64%)";
 
+/** One background picture, via next/image or (for unknown hosts) CSS. */
+function Layer({
+  src,
+  optimize,
+  className,
+  position,
+}: {
+  src: string;
+  optimize: boolean;
+  className: string;
+  position: string;
+}) {
+  return optimize ? (
+    <Image
+      src={src}
+      alt=""
+      fill
+      sizes="100vw"
+      priority
+      className={`object-cover ${className}`}
+      style={{ objectPosition: position }}
+    />
+  ) : (
+    <div
+      className={`absolute inset-0 bg-cover ${className}`}
+      style={{ backgroundImage: `url('${src}')`, backgroundPosition: position }}
+    />
+  );
+}
+
 /**
  * Main banner for inner pages (motorcycle, smartphone, resources, contact,
- * financing templates). Every page shares one height — see bannerSizing.ts.
+ * financing templates).
+ *
+ * Tablet and desktop: copy over the picture, every page sharing one height
+ * (see bannerSizing.ts).
+ *
+ * Phones: the same compact pattern on every page — the copy first on the
+ * page's banner colour, then the picture as a full-width 16:9 strip that
+ * fades up into it. The height follows the copy, so short and long
+ * headlines both sit naturally without a forced fixed height.
  */
 export default function PageBanner({
   eyebrow,
@@ -30,7 +64,7 @@ export default function PageBanner({
   disclaimer,
   image,
   mobileImage,
-  mobileImageClassName = "object-center",
+  mobilePosition = "center",
   artwork = false,
   optimize = true,
 }: {
@@ -44,73 +78,60 @@ export default function PageBanner({
   disclaimer?: string;
   /** Tablet/desktop image; the visual should sit on the right. */
   image?: string;
-  /** Phone image; falls back to `image`. */
+  /**
+   * Photos: an alternative crop for the phone strip (falls back to `image`).
+   * Artwork: the 812×1937 portrait version, used for the tablet split.
+   */
   mobileImage?: string;
-  /** object-position for the phone image, e.g. "object-[70%_center]". */
-  mobileImageClassName?: string;
+  /** CSS position of the phone strip's picture, e.g. "center 70%". */
+  mobilePosition?: string;
   /**
    * `true` for the client's banner artwork: 2560×906 with a navy panel on the
-   * left, plus an 812×1937 portrait phone version with room for the copy at
-   * the top. `false` for ordinary photos, which get a navy fade instead.
+   * left (plus an 812×1937 portrait version). `false` for ordinary photos,
+   * which get a navy fade instead.
    */
   artwork?: boolean;
   /** Use next/image. Turn off for editor-supplied URLs on unknown hosts. */
   optimize?: boolean;
 }) {
-  const mobileSrc = mobileImage || image;
-  const mobilePosition = artwork ? "object-bottom" : mobileImageClassName;
+  const bg = artwork ? "#253A7D" : "#0d2461";
+  // Artwork: the wide art crops well to 16:9 (visual on the right); the
+  // portrait version is kept for the tablet split.
+  const phoneSrc = artwork ? image : mobileImage || image;
+  const phonePosition = artwork ? "right center" : mobilePosition;
 
   return (
     <section
-      className={`relative flex overflow-hidden ${
-        artwork ? "bg-[#253A7D]" : "bg-[#0d2461]"
-      } ${artwork ? BANNER_PORTRAIT_MOBILE_MIN_H : BANNER_MOBILE_MIN_H} ${BANNER_MIN_H}`}
+      className={`relative flex flex-col md:flex-row overflow-hidden ${BANNER_MIN_H}`}
+      style={{ backgroundColor: bg }}
     >
-      <div className="absolute inset-0" aria-hidden>
-        {optimize ? (
-          <>
-            {mobileSrc && (
-              <Image
-                src={mobileSrc}
-                alt=""
-                fill
-                sizes="100vw"
-                className={`object-cover md:hidden ${mobilePosition}`}
-                priority
-              />
-            )}
-            {image && (
-              <Image
-                src={image}
-                alt=""
-                fill
-                sizes="100vw"
-                className="object-cover object-right hidden md:block"
-                priority
-              />
-            )}
-          </>
-        ) : (
-          <>
-            {mobileSrc && (
-              <div
-                className={`absolute inset-0 bg-cover md:hidden ${
-                  artwork ? "bg-bottom" : "bg-center"
-                }`}
-                style={{ backgroundImage: `url('${mobileSrc}')` }}
-              />
-            )}
-            {image && (
-              <div
-                className="absolute inset-0 bg-cover bg-right hidden md:block"
-                style={{ backgroundImage: `url('${image}')` }}
-              />
-            )}
-          </>
+      {/* Tablet & desktop backgrounds */}
+      <div className="absolute inset-0 hidden md:block" aria-hidden>
+        {/* Tablets (artwork): the wide art would crop the person under the
+            headline, so the portrait art fills the right part instead. */}
+        {artwork && mobileImage && (
+          <div className="absolute inset-y-0 right-0 w-[46%] lg:hidden">
+            <Layer src={mobileImage} optimize={optimize} className="" position="center 78%" />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(90deg, #253A7D 0%, rgba(37,58,125,0) 30%)",
+              }}
+            />
+          </div>
+        )}
+        {image && (
+          <Layer
+            src={image}
+            optimize={optimize}
+            className={artwork ? "hidden lg:block" : ""}
+            position="right center"
+          />
         )}
         {artwork ? (
           <div
-            className="absolute inset-0 hidden md:block xl:hidden"
+            className="absolute inset-0 hidden lg:block xl:hidden"
             style={{ background: ARTWORK_FADE }}
           />
         ) : (
@@ -121,20 +142,19 @@ export default function PageBanner({
         )}
       </div>
 
-      <div
-        className={`relative z-10 w-full max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16 md:py-8 flex md:items-center ${
-          artwork ? "pt-10 pb-16 items-start" : "py-14 items-center"
-        }`}
-      >
-        <HeroReveal className="max-w-[600px]">
+      {/* Copy */}
+      <div className="relative z-10 flex-1 w-full max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16 pt-9 pb-7 md:py-8 flex md:items-center">
+        <HeroReveal
+          className={`max-w-[600px] ${artwork ? "md:max-w-[52%] lg:max-w-[600px]" : ""}`}
+        >
           {eyebrow && (
             <p
-              className={`text-[10px] md:text-[11px] font-bold uppercase tracking-[2.5px] md:tracking-[3px] mb-4 md:mb-5 ${eyebrowClassName}`}
+              className={`text-[11px] font-bold uppercase tracking-[2px] md:tracking-[3px] mb-3 md:mb-5 ${eyebrowClassName}`}
             >
               {eyebrow}
             </p>
           )}
-          <h1 className="text-[30px] sm:text-[36px] md:text-[38px] lg:text-[42px] xl:text-[46px] font-bold leading-[1.08] text-white tracking-[-0.02em] mb-4 md:mb-5">
+          <h1 className="max-md:text-[30px]! font-bold leading-[1.08] text-white tracking-[-0.02em] mb-4 md:mb-5">
             {title}
           </h1>
           {body && (
@@ -154,6 +174,19 @@ export default function PageBanner({
           )}
         </HeroReveal>
       </div>
+
+      {/* Phones: the picture follows the copy as a 16:9 strip */}
+      {phoneSrc && (
+        <div className={`relative ${PHONE_HERO_MEDIA}`} aria-hidden>
+          <Layer src={phoneSrc} optimize={optimize} className="" position={phonePosition} />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(180deg, ${bg} 0%, ${bg}00 38%)`,
+            }}
+          />
+        </div>
+      )}
     </section>
   );
 }

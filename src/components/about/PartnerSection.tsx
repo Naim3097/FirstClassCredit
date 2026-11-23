@@ -25,12 +25,12 @@ export default function PartnerSection({
   vendorLabel: string;
 }) {
   return (
-    <section className="py-20 md:py-28 bg-[#f8f8f5]">
+    <section className="py-14 md:py-20 lg:py-28 bg-[#f8f8f5]">
       <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
         <Reveal>
           <div className="bg-white rounded-2xl border border-[#eef0f5] overflow-hidden shadow-[0_24px_70px_-40px_rgba(13,36,97,0.3)] grid grid-cols-1 lg:grid-cols-12">
             {/* Text */}
-            <div className="lg:col-span-7 p-8 md:p-12 lg:p-14">
+            <div className="lg:col-span-7 p-6 sm:p-8 md:p-12 lg:p-14">
               <p className="text-[11px] font-semibold uppercase tracking-[3px] text-[#F18F33] mb-4">
                 {eyebrow}
               </p>
