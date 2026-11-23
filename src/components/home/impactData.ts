@@ -28,6 +28,7 @@ function mapService(
     stats: (s?.stats ?? []).map((st) => ({
       value: st.value ?? "",
       label: st.label ?? "",
+      note: st.note || undefined,
       variant: st.style === "navy" ? ("navy" as const) : ("light" as const),
       icon: st.icon ?? "calendar",
     })),

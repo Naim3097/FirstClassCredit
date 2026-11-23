@@ -37,13 +37,6 @@ const digitsOnly = (v: string) => v.replace(/\D/g, "");
 const noDigits = (v: string) => v.replace(/[0-9]/g, "");
 const emailValid = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
-const deviceModels = [
-  "iPhone 17e",
-  "iPhone 17",
-  "iPhone 17 Pro",
-  "iPhone 17 Pro Max",
-];
-
 const initialForm = {
   // Motorcycle
   condition: "",
@@ -570,7 +563,7 @@ export default function ApplyForm({ config }: { config: ApplyConfig }) {
                       className={selectClass}
                     >
                       <option value="" disabled>Select device model…</option>
-                      {deviceModels.map((m) => (
+                      {config.deviceModels.map((m) => (
                         <option key={m}>{m}</option>
                       ))}
                     </select>

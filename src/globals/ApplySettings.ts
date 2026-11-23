@@ -1,4 +1,5 @@
 import type { Field, GlobalConfig } from "payload";
+import { DEFAULT_DEVICE_MODELS } from "../fields/deviceModels";
 
 /**
  * Controls which financing application forms are available, their labels, and
@@ -189,6 +190,26 @@ export const ApplySettings: GlobalConfig = {
                     toggle("deviceModel", "Device Model"),
                     toggle("smartphoneTenure", "Preferred Financing Tenure"),
                   ],
+                },
+              ],
+            },
+            {
+              name: "deviceModels",
+              type: "array",
+              label: "Device Model options",
+              labels: { singular: "Model", plural: "Models" },
+              // Short explicit table name (Postgres caps identifiers at 63 chars).
+              dbName: "apply_device_models",
+              admin: {
+                description: `The phones customers can pick in the Device Model dropdown, in this order (same list for English and BM). Drag to reorder. While empty, the form offers: ${DEFAULT_DEVICE_MODELS.join(", ")}.`,
+              },
+              defaultValue: DEFAULT_DEVICE_MODELS.map((name) => ({ name })),
+              fields: [
+                {
+                  name: "name",
+                  type: "text",
+                  required: true,
+                  label: "Model name",
                 },
               ],
             },

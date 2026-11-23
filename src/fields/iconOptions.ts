@@ -8,6 +8,7 @@ export const ICON_OPTIONS = [
   { label: "Lightning bolt (speed)", value: "bolt" },
   { label: "Percent (rate)", value: "percent" },
   { label: "Clock (turnaround)", value: "clock" },
+  { label: "Smartphone", value: "phone" },
   { label: "Apple", value: "apple" },
   { label: "Person (nationality)", value: "person" },
   { label: "Document", value: "document" },

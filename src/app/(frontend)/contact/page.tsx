@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { HeroReveal, Reveal } from "@/components/ScrollAnimations";
+import { Reveal } from "@/components/ScrollAnimations";
+import PageBanner from "@/components/PageBanner";
 import ContactForm from "@/components/contact/ContactForm";
 import { getSiteSettings } from "@/lib/content";
 
@@ -26,50 +27,32 @@ export default async function Contact() {
   return (
     <>
       {/* ===== HERO ===== */}
-      <section className="relative bg-[#0d2461] overflow-hidden">
-        <div className="absolute inset-0">
-          <Image src="/contact-us-new-mobile.jpg" alt="" fill className="object-cover object-center lg:hidden" priority />
-          <Image src="/contact-us-new.jpg" alt="" fill className="object-cover object-right hidden lg:block" priority />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(90deg, #0d2461 0%, #0d2461 20%, rgba(13,36,97,0.75) 38%, rgba(13,36,97,0.15) 60%, rgba(13,36,97,0.0) 100%)",
-            }}
-          />
-          <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#0d2461]/30 to-transparent" />
-        </div>
-
-        <div className="relative z-10 max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16 pt-28 md:pt-36 pb-24 md:pb-32 lg:pb-40 min-h-[580px] md:min-h-[680px] lg:min-h-[740px] flex items-center">
-          <HeroReveal className="max-w-[600px]">
-            <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-[2.5px] md:tracking-[3px] text-[#47A7DD] mb-4 md:mb-5">
-              Contact
-            </p>
-            <h1 className="text-[34px] sm:text-[42px] md:text-[52px] lg:text-[60px] font-bold leading-[1.05] text-white tracking-[-0.02em] mb-5 md:mb-6">
-              Let&apos;s Get<br className="hidden sm:block" /> in Touch
-            </h1>
-            <p className="text-[14px] md:text-[16px] text-white/70 max-w-[440px] mb-8 md:mb-10 leading-[1.65]">
-              Whether you are curious about our financing options or need a hand with your application, we are always here to help. Reach out to us today!
-            </p>
-            <div className="flex items-center gap-5 md:gap-7">
-              <Link
-                href="#contact-form"
-                className="inline-flex items-center justify-center px-6 md:px-7 py-3 md:py-3.5 bg-[#EE4720] text-white text-[14px] md:text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33]"
-              >
-                Send a Message
-              </Link>
-              <a
-                href={`https://wa.me/${waNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-white text-[13px] md:text-[14px] font-semibold hover:text-[#47A7DD] transition-colors"
-              >
-                WhatsApp Us
-              </a>
-            </div>
-          </HeroReveal>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow="Contact"
+        title={
+          <>
+            Let&apos;s Get<br className="hidden sm:block" /> in Touch
+          </>
+        }
+        body="Whether you are curious about our financing options or need a hand with your application, we are always here to help. Reach out to us today!"
+        image="/contact-us-new.jpg"
+        mobileImage="/contact-us-new-mobile.jpg"
+      >
+        <Link
+          href="#contact-form"
+          className="inline-flex items-center justify-center px-6 md:px-7 py-3 md:py-3.5 bg-[#EE4720] text-white text-[14px] md:text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33]"
+        >
+          Send a Message
+        </Link>
+        <a
+          href={`https://wa.me/${waNumber}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-white text-[13px] md:text-[14px] font-semibold hover:text-[#47A7DD] transition-colors"
+        >
+          WhatsApp Us
+        </a>
+      </PageBanner>
 
       {/* ===== CONTACT FORM ===== */}
       <section id="contact-form" className="py-20 md:py-28 bg-white">

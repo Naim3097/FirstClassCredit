@@ -3,6 +3,7 @@ import Link from "next/link";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { HeroReveal, Reveal } from "@/components/ScrollAnimations";
 import PartnerSection from "@/components/about/PartnerSection";
+import { BANNER_MIN_H_LG } from "@/components/bannerSizing";
 import { getAboutPartner } from "@/lib/content";
 
 export default async function About() {
@@ -17,16 +18,16 @@ export default async function About() {
       {/* ===== AB-S01 HERO ===== */}
       <section className="relative bg-[#0d2461] overflow-hidden">
         <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
-          <div className="grid grid-cols-1 lg:grid-cols-2 items-end gap-0">
+          <div className={`grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-0 ${BANNER_MIN_H_LG}`}>
             {/* Left: text */}
-            <HeroReveal className="pt-28 md:pt-32 lg:pt-36 pb-16 md:pb-20 lg:pb-24">
+            <HeroReveal className="pt-12 md:pt-16 pb-10 md:pb-12 lg:py-10 self-center">
               <p className="text-[11px] font-semibold uppercase tracking-[3px] text-[#47A7DD] mb-5">
                 About Us
               </p>
-              <h1 className="text-[34px] sm:text-[44px] md:text-[52px] font-bold leading-[1.08] text-white tracking-[-0.02em] mb-6">
+              <h1 className="lg:text-[38px]! xl:text-[44px]! font-bold text-white mb-5">
                 Your Trusted Partner<br className="hidden sm:block" /> in Financing Services
               </h1>
-              <p className="text-[15px] md:text-[16px] text-white/70 max-w-[420px] mb-10 leading-[1.65]">
+              <p className="text-[15px] md:text-[16px] text-white/70 max-w-[440px] mb-8 leading-[1.65]">
                 Whether you are upgrading your ride or your smartphone, we help Malaysians reach their goals with flexible, transparent, and reliable hire purchase financing.
               </p>
               {/* Trust badges */}
@@ -59,8 +60,8 @@ export default async function About() {
             </HeroReveal>
 
             {/* Right: photo — mobile (below text) + lg (side column) */}
-            <div className="relative self-end mt-8 lg:mt-0">
-              <div className="relative h-[280px] sm:h-[360px] lg:h-[460px] mx-auto lg:ml-8 rounded-t-[2rem] overflow-hidden">
+            <div className="relative flex items-end lg:pt-10">
+              <div className="relative flex-1 min-w-0 h-[280px] sm:h-[360px] lg:h-full lg:ml-8 rounded-t-[2rem] overflow-hidden">
                 <Image
                   src="/about-hero.jpg"
                   alt="First Class Credit financial partner"

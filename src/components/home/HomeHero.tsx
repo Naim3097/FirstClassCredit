@@ -3,26 +3,31 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { HeroReveal } from "@/components/ScrollAnimations";
+import {
+  BANNER_MIN_H,
+  BANNER_PORTRAIT_MOBILE_MIN_H,
+} from "@/components/bannerSizing";
 
 export type HeroSlide = {
   key: string;
   eyebrow: string;
-  accent: "sky" | "gold";
   /** Title text; "\n" becomes a line break. */
   title: string;
   body: string;
-  /** Background image URL (Blob URL or local /public path). */
+  /** Optional small print under the buttons, e.g. "*T&C apply". */
+  disclaimer?: string;
+  /** Tablet/desktop artwork, 2560×906 (Blob URL or local /public path). */
   bg: string;
+  /** Phone artwork, 812×1937. Falls back to `bg` when not set. */
+  bgMobile?: string;
   applyHref: string;
   howHref: string;
   applyLabel: string;
   howLabel: string;
 };
 
-const ACCENT: Record<HeroSlide["accent"], string> = {
-  sky: "text-[#47A7DD]",
-  gold: "text-[#FCDB81]",
-};
+/** Time each banner stays up before the carousel moves on. */
+const AUTO_ADVANCE_MS = 7000;
 
 function Title({ text }: { text: string }) {
   const lines = text.split("\n");
@@ -31,7 +36,8 @@ function Title({ text }: { text: string }) {
       {lines.map((line, i) => (
         <span key={i}>
           {line}
-          {i < lines.length - 1 && <br />}
+          {i < lines.length - 1 && <br className="hidden sm:block" />}
+          {i < lines.length - 1 && " "}
         </span>
       ))}
     </>
@@ -50,7 +56,7 @@ export default function HomeHero({ slides }: { slides: HeroSlide[] }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(
       () => setActiveHero((i) => (i + 1) % slides.length),
-      6500
+      AUTO_ADVANCE_MS
     );
     return () => clearInterval(id);
   }, [interaction, slides.length]);
@@ -92,82 +98,94 @@ export default function HomeHero({ slides }: { slides: HeroSlide[] }) {
   return (
     <section
       ref={heroRef}
-      className="relative min-h-screen flex items-end bg-[#0b1a3d] overflow-hidden"
+      className={`relative flex bg-white overflow-hidden ${BANNER_PORTRAIT_MOBILE_MIN_H} ${BANNER_MIN_H}`}
       style={{ touchAction: "pan-y" }}
     >
-      {/* Cross-fading backgrounds */}
-      <div className="absolute inset-0">
+      {/* Cross-fading artwork: visual on the right, light fade on the left */}
+      <div className="absolute inset-0" aria-hidden>
         {slides.map((s, i) => (
           <div
             key={s.key}
             className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
               activeHero === i ? "opacity-100" : "opacity-0"
             }`}
-            aria-hidden={activeHero !== i}
           >
             <div
-              className="absolute inset-0 bg-cover bg-center"
-              style={{ backgroundImage: `url('${s.bg}')`, opacity: 0.8 }}
+              className="absolute inset-0 bg-cover bg-bottom md:hidden"
+              style={{ backgroundImage: `url('${s.bgMobile || s.bg}')` }}
+            />
+            <div
+              className="absolute inset-0 bg-cover bg-right hidden md:block"
+              style={{ backgroundImage: `url('${s.bg}')` }}
             />
           </div>
         ))}
-        {/* Gradient: bottom band only — desktop */}
-        <div className="absolute inset-0 hidden md:block" style={{
-          background: "linear-gradient(to top, #0d2461ee 0%, #1a3a7acc 18%, #253A7D55 35%, transparent 55%)"
-        }} />
-        {/* Gradient: mobile */}
-        <div className="absolute inset-0 block md:hidden" style={{
-          background: "linear-gradient(to top, #0d2461f2 0%, #1a3a7add 20%, #253A7D66 40%, transparent 60%)"
-        }} />
+        {/* Where the artwork gets cropped (tablet / small laptop), keep the
+            copy on a light background so it stays legible. */}
+        <div
+          className="absolute inset-0 hidden md:block xl:hidden"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 40%, rgba(255,255,255,0) 64%)",
+          }}
+        />
       </div>
 
-      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16 pb-24 md:pb-32 pt-32 flex flex-col items-center text-center">
-        <HeroReveal key={slide.key} className="flex flex-col items-center">
-          <p className={`text-[15px] md:text-[18px] font-extrabold uppercase tracking-[3.5px] mb-5 ${ACCENT[slide.accent]}`}>
+      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16 pt-9 pb-20 md:py-12 flex flex-col justify-start md:justify-center">
+        <HeroReveal key={slide.key} className="max-w-[600px]">
+          <p className="text-[11px] md:text-[12px] font-bold uppercase tracking-[1.5px] text-[#EE4720] mb-3 md:mb-4">
             {slide.eyebrow}
           </p>
-          <h1 className="text-[38px] md:text-[56px] lg:text-[68px] font-light leading-[1.06] text-white tracking-[-0.02em] mb-6">
+          {/* Size comes from the global h1 rule (globals.css), like every page. */}
+          <h1 className="font-bold text-[#253A7D] mb-4 md:mb-5">
             <Title text={slide.title} />
           </h1>
-          <p className="text-[17px] md:text-[19px] text-white/70 max-w-[560px] mb-10 leading-[1.6]">
+          <p className="text-[14px] md:text-[17px] text-[#272A33]/85 max-w-[480px] mb-7 md:mb-8 leading-[1.6]">
             {slide.body}
           </p>
-          <div className="flex items-center justify-center gap-4 flex-wrap min-h-[52px]">
+          <div className="flex items-center gap-3 md:gap-4 flex-wrap">
             <a
               href={slide.applyHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center px-7 py-3.5 bg-[#EE4720] text-white text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33]"
+              className="inline-flex items-center justify-center px-6 md:px-7 py-3 md:py-3.5 bg-[#EE4720] text-white text-[14px] md:text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33]"
             >
               {slide.applyLabel}
             </a>
             <Link
               href={slide.howHref}
-              className="inline-flex items-center justify-center px-6 py-3.5 border border-white/30 text-white/80 text-[15px] font-medium rounded-lg hover:border-white/60 hover:text-white transition-all duration-300"
+              className="inline-flex items-center justify-center px-6 md:px-7 py-[10px] md:py-[12px] border-2 border-[#253A7D] text-[#253A7D] text-[14px] md:text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#253A7D] hover:text-white"
             >
               {slide.howLabel}
             </Link>
           </div>
+          {slide.disclaimer && (
+            <p className="mt-4 text-[11px] md:text-[12px] text-[#272A33]/70">
+              {slide.disclaimer}
+            </p>
+          )}
         </HeroReveal>
-
-        {/* Slide indicators */}
-        {slides.length > 1 && (
-          <div className="mt-12 flex items-center gap-2.5">
-            {slides.map((s, i) => (
-              <button
-                key={s.key}
-                type="button"
-                onClick={() => goTo(i)}
-                aria-label={`Show ${s.key} financing`}
-                aria-current={activeHero === i}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  activeHero === i ? "w-8 bg-white" : "w-2 bg-white/40 hover:bg-white/70"
-                }`}
-              />
-            ))}
-          </div>
-        )}
       </div>
+
+      {/* Slide indicators */}
+      {slides.length > 1 && (
+        <div className="absolute z-10 bottom-5 md:bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2.5 rounded-full bg-white/80 backdrop-blur px-3 py-2 shadow-[0_4px_16px_-8px_rgba(13,36,97,0.4)]">
+          {slides.map((s, i) => (
+            <button
+              key={s.key}
+              type="button"
+              onClick={() => goTo(i)}
+              aria-label={`Show banner ${i + 1} of ${slides.length}`}
+              aria-current={activeHero === i}
+              className={`h-2 rounded-full transition-all duration-300 ${
+                activeHero === i
+                  ? "w-7 bg-[#253A7D]"
+                  : "w-2 bg-[#253A7D]/30 hover:bg-[#253A7D]/60"
+              }`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import type { ApplySetting } from "@/payload-types";
+import { DEFAULT_DEVICE_MODELS } from "@/fields/deviceModels";
 
 /**
  * Which questions a single financing form asks. Every key defaults to `true`
@@ -40,6 +41,8 @@ export type ApplyConfig = {
   smartphoneLabel: string;
   motorcycleFields: FieldToggles;
   smartphoneFields: FieldToggles;
+  /** Options in the smartphone form's Device Model dropdown, in order. */
+  deviceModels: string[];
 };
 
 /** Only an explicit `false` from the CMS hides a question. */
@@ -86,7 +89,11 @@ export function toApplyConfig(
   settings: ApplySetting | null,
   fallbackLabels: { motorcycle: string; smartphone: string },
 ): ApplyConfig {
+  const cmsModels = (settings?.smartphoneFields?.deviceModels ?? [])
+    .map((m) => m.name?.trim())
+    .filter((name): name is string => Boolean(name));
   return {
+    deviceModels: cmsModels.length > 0 ? cmsModels : DEFAULT_DEVICE_MODELS,
     // Default both on; only hide a form when explicitly disabled in the CMS.
     motorcycleEnabled: settings?.motorcycleEnabled ?? true,
     smartphoneEnabled: settings?.smartphoneEnabled ?? true,

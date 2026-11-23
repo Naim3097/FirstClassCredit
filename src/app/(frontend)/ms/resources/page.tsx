@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import PageBanner from "@/components/PageBanner";
 import FAQTabs from "@/components/FAQTabs";
 import RepresentativeExample from "@/components/RepresentativeExample";
 import { faqsToItems } from "@/components/faqItems";
@@ -132,69 +133,28 @@ export default async function ResourcesMs() {
   return (
     <>
       {/* ===== HERO ===== */}
-      <section className="relative bg-[#0d2461] overflow-hidden">
-        {/* Background image */}
-        <div className="absolute inset-0">
-          {/* Mobile image */}
-          <Image
-            src="/woman-hold-phone-about-us-2.jpg"
-            alt=""
-            fill
-            className="object-cover object-[70%_center] md:hidden"
-            priority
-          />
-          {/* Desktop image */}
-          <Image
-            src="/woman-hold-phone-about-us-2.jpg"
-            alt=""
-            fill
-            className="object-cover object-right hidden md:block"
-            priority
-          />
-          {/* Left-to-right gradient: minimal overlay */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(90deg, #0d2461 0%, #0d2461 20%, rgba(13,36,97,0.75) 38%, rgba(13,36,97,0.15) 60%, rgba(13,36,97,0.0) 100%)",
-            }}
-          />
-          {/* Subtle bottom navy fade */}
-          <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#0d2461]/30 to-transparent" />
-        </div>
-
-        <div className="relative z-10 max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16 pt-28 md:pt-36 pb-24 md:pb-32 lg:pb-40 min-h-[580px] md:min-h-[680px] lg:min-h-[740px] flex items-center">
-          <div className="max-w-[600px]">
-            <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-[2.5px] md:tracking-[3px] text-[#47A7DD] mb-4 md:mb-5">
-              Sumber
-            </p>
-            <h1 className="text-[34px] sm:text-[42px] md:text-[52px] lg:text-[60px] font-bold leading-[1.05] text-white tracking-[-0.02em] mb-5 md:mb-6">
-              Belajar &amp; Terokai
-            </h1>
-            <p className="text-[14px] md:text-[16px] text-white/70 max-w-[440px] mb-8 md:mb-10 leading-[1.65]">
-              Panduan lengkap anda untuk memahami pembiayaan Sewa Beli,
-              meningkatkan profil kredit anda, dan membuat keputusan bijak untuk
-              naik taraf motosikal atau telefon pintar anda.
-            </p>
-            <div className="flex items-center gap-5 md:gap-7">
-              <a
-                href="/ms/apply"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center px-6 md:px-7 py-3 md:py-3.5 bg-[#EE4720] text-white text-[14px] md:text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33]"
-              >
-                Mohon Sekarang
-              </a>
-              <Link
-                href="#faq"
-                className="inline-flex items-center gap-1.5 text-white text-[13px] md:text-[14px] font-semibold hover:text-[#47A7DD] transition-colors"
-              >
-                Lihat Soalan Lazim
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow="Sumber"
+        title="Belajar & Terokai"
+        body="Panduan lengkap anda untuk memahami pembiayaan Sewa Beli, meningkatkan profil kredit anda, dan membuat keputusan bijak untuk naik taraf motosikal atau telefon pintar anda."
+        image="/woman-hold-phone-about-us-2.jpg"
+        mobileImageClassName="object-[70%_center]"
+      >
+        <a
+          href="/ms/apply"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center px-6 md:px-7 py-3 md:py-3.5 bg-[#EE4720] text-white text-[14px] md:text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33]"
+        >
+          Mohon Sekarang
+        </a>
+        <Link
+          href="#faq"
+          className="inline-flex items-center gap-1.5 text-white text-[13px] md:text-[14px] font-semibold hover:text-[#47A7DD] transition-colors"
+        >
+          Lihat Soalan Lazim
+        </Link>
+      </PageBanner>
 
       <section className="py-20 md:py-[100px] bg-[#f7f4ef]">
         <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">

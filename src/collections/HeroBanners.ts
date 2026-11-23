@@ -11,7 +11,7 @@ export const HeroBanners: CollectionConfig = {
   },
   admin: {
     useAsTitle: "internalName",
-    defaultColumns: ["internalName", "accent", "order", "enabled"],
+    defaultColumns: ["internalName", "order", "enabled"],
     group: "Homepage",
     description:
       "Slides in the homepage hero carousel. Drag order via the Order field. EN/BM edited with the language switch.",
@@ -52,7 +52,9 @@ export const HeroBanners: CollectionConfig = {
         { label: "Gold (smartphone style)", value: "gold" },
       ],
       admin: {
-        description: "Colour of the eyebrow text.",
+        // The light banner design uses one eyebrow colour for every slide.
+        // Kept (hidden) so existing banners and the database column stay valid.
+        hidden: true,
       },
     },
     {
@@ -80,10 +82,34 @@ export const HeroBanners: CollectionConfig = {
       required: true,
     },
     {
+      name: "disclaimer",
+      type: "text",
+      localized: true,
+      admin: {
+        description:
+          'Optional small print under the buttons, e.g. "*T&C apply". Leave blank to hide.',
+      },
+    },
+    {
       name: "backgroundImage",
       type: "upload",
       relationTo: "media",
       required: true,
+      label: "Banner image (desktop)",
+      admin: {
+        description:
+          "2560 × 906 px. Keep the left side light and the visual on the right — the text sits on the left.",
+      },
+    },
+    {
+      name: "mobileBackgroundImage",
+      type: "upload",
+      relationTo: "media",
+      label: "Banner image (mobile)",
+      admin: {
+        description:
+          "812 × 1937 px portrait. Keep the top light — the text sits at the top on phones. Falls back to the desktop image when empty.",
+      },
     },
     {
       name: "applyHref",

@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { RichText } from "@payloadcms/richtext-lexical/react";
-import { HeroReveal, Reveal, StaggerChildren } from "@/components/ScrollAnimations";
+import { Reveal, StaggerChildren } from "@/components/ScrollAnimations";
+import PageBanner from "@/components/PageBanner";
 import { Icon } from "@/components/icons";
 import EligibilitySection from "@/components/EligibilitySection";
 import LoanCalculator from "@/components/LoanCalculator";
@@ -56,59 +57,29 @@ export default function FinancingProductPage({
   return (
     <>
       {/* ===== HERO ===== */}
-      <section className="relative bg-[#0d2461] overflow-hidden">
-        <div className="absolute inset-0">
-          {heroBg && (
-            <div
-              className="absolute inset-0 bg-cover bg-center"
-              style={{ backgroundImage: `url('${heroBg}')` }}
-              aria-hidden
-            />
-          )}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(90deg, #0d2461 0%, #0d2461 20%, rgba(13,36,97,0.75) 38%, rgba(13,36,97,0.15) 60%, rgba(13,36,97,0.0) 100%)",
-            }}
-            aria-hidden
-          />
-          <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#0d2461]/30 to-transparent" />
-        </div>
-
-        <div className="relative z-10 max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16 pt-28 md:pt-36 pb-24 md:pb-32 lg:pb-40 min-h-[580px] md:min-h-[680px] lg:min-h-[740px] flex items-center">
-          <HeroReveal className="max-w-[620px]">
-            {hero?.eyebrow && (
-              <p className={`text-[10px] md:text-[11px] font-bold uppercase tracking-[2.5px] md:tracking-[3px] mb-4 md:mb-5 ${accentClass}`}>
-                {hero.eyebrow}
-              </p>
-            )}
-            <h1 className="text-[32px] sm:text-[42px] md:text-[52px] lg:text-[60px] font-bold leading-[1.05] text-white tracking-[-0.02em] mb-5 md:mb-6">
-              {lines(hero?.title).map((l, i, a) => (
-                <span key={i}>
-                  {l}
-                  {i < a.length - 1 && <br className="hidden sm:block" />}
-                </span>
-              ))}
-            </h1>
-            {hero?.body && (
-              <p className="text-[14px] md:text-[16px] text-white/70 max-w-[460px] mb-8 md:mb-10 leading-[1.65]">
-                {hero.body}
-              </p>
-            )}
-            <div className="flex items-center gap-5 md:gap-7">
-              <a
-                href={lz(hero?.applyHref)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center px-6 md:px-7 py-3 md:py-3.5 bg-[#EE4720] text-white text-[14px] md:text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33]"
-              >
-                {hero?.applyLabel || "Apply Now"}
-              </a>
-            </div>
-          </HeroReveal>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow={hero?.eyebrow}
+        eyebrowClassName={accentClass}
+        title={lines(hero?.title).map((l, i, a) => (
+          <span key={i}>
+            {l}
+            {i < a.length - 1 && <br className="hidden sm:block" />}
+            {i < a.length - 1 && " "}
+          </span>
+        ))}
+        body={hero?.body || undefined}
+        image={heroBg || undefined}
+        optimize={false}
+      >
+        <a
+          href={lz(hero?.applyHref)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center px-6 md:px-7 py-3 md:py-3.5 bg-[#EE4720] text-white text-[14px] md:text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33]"
+        >
+          {hero?.applyLabel || "Apply Now"}
+        </a>
+      </PageBanner>
 
       {/* ===== WHY US ===== */}
       {whyCards.length > 0 && (

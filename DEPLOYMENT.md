@@ -136,15 +136,18 @@ content. Add more admin users under **Users** in the panel.
 Everything the site shows is editable in `/admin`, in English and Bahasa Malaysia
 (use the language switch in the top bar):
 
-- **Homepage** – hero banners, “Our Impact” stats, testimonials, FAQs
+- **Homepage** – hero banners (desktop 2560 × 906 and mobile 812 × 1937 images,
+  optional small print such as “*T&C apply”), “Our Impact” stats (each with
+  optional small print), testimonials, FAQs
 - **Navigation & footer** – services menu, contact details, WhatsApp number, social links
 - **Motorcycle / Smartphone pages** – eligibility tables, PDS links, phone lineup, FAQs
 - **About** – JomKaki Motor partner block
 - **Contact** – address, phone, WhatsApp, hours, map
 - **Resources** – blog articles and FAQs
 - **Legal** – Terms of Service, Privacy Notice
-- **Apply Forms** – enable/disable each financing form, edit its label, and
-  choose which questions it asks
+- **Apply Forms** – enable/disable each financing form, edit its label,
+  choose which questions it asks, and edit the smartphone **Device Model
+  options** list
 
 Every section falls back to sensible built‑in defaults, so the site never breaks
 if a field is left empty.
@@ -181,6 +184,12 @@ admin top bar. Link to it from the navigation or homepage as needed.
 ---
 
 ## Notes & troubleshooting
+
+- **Updates that add CMS fields:** when a code update adds new fields to the
+  CMS, run `npm run migrate:create <short-name>` and then `npm run migrate`
+  against the production database (same `.env` as step 5) before the new code
+  goes live. Until the database is migrated, the affected sections quietly fall
+  back to their built-in content and the admin panel shows errors.
 
 - **Content updates not showing in production?** Production pages are cached at
   build time. After large content changes, trigger a redeploy in Vercel (or wire

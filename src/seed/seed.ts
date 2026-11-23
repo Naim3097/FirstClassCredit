@@ -92,6 +92,7 @@ type StatRow = {
   style: "navy" | "light";
   icon: IconKey;
   label: string;
+  note?: string;
 };
 
 type EligRow = { icon: IconKey; label: string; value: string };
@@ -174,8 +175,22 @@ async function seed() {
   // COLLECTION: Hero Banners
   // ─────────────────────────────────────────────────────────────────────
   if (await isEmpty("hero-banners")) {
-    const motoBg = await media("home-2.jpg", "Couple with a new motorcycle");
-    const phoneBg = await media("home-iphone-2.jpg", "Person using a smartphone");
+    const motoBg = await media(
+      "home-banner-motorcycle.avif",
+      "Smiling rider on a motorcycle",
+    );
+    const motoBgMobile = await media(
+      "home-banner-motorcycle-mobile.avif",
+      "Smiling rider on a motorcycle",
+    );
+    const phoneBg = await media(
+      "home-banner-phone.avif",
+      "Couple choosing a smartphone in a store",
+    );
+    const phoneBgMobile = await media(
+      "home-banner-phone-mobile.avif",
+      "Couple choosing a smartphone in a store",
+    );
 
     const moto = await payload.create({
       collection: "hero-banners",
@@ -186,9 +201,11 @@ async function seed() {
         order: 0,
         accent: "sky",
         eyebrow: "First Class Motorcycle Hire Purchase Financing",
-        title: "Your Next Ride,\nFinanced the Straightforward Way",
-        body: "Licensed motorcycle Hire Purchase financing in Kuching. Up to 90% margin, tenures up to 60 months, fixed rates with no surprises.",
+        title: "Easy, Fixed-Rate\nMotorcycle Financing",
+        body: "Finance up to 100%* of your motorcycle with fixed interest rates, terms up to 60 months, and zero surprises.",
+        disclaimer: "*T&C apply",
         backgroundImage: motoBg,
+        mobileBackgroundImage: motoBgMobile,
         applyHref: "/apply",
         howItWorksHref: "/financing-hp",
       },
@@ -199,8 +216,9 @@ async function seed() {
       locale: "ms",
       data: {
         eyebrow: "Pembiayaan Sewa Beli Motosikal First Class",
-        title: "Motosikal Baharu Anda,\nDibiayai dengan Cara yang Mudah",
-        body: "Pembiayaan Hire Purchase motosikal berlesen di Kuching. Margin sehingga 90%, tempoh sehingga 60 bulan, kadar tetap tanpa kejutan.",
+        title: "Pembiayaan Motosikal\nKadar Tetap yang Mudah",
+        body: "Biayai sehingga 100%* harga motosikal anda dengan kadar faedah tetap, tempoh sehingga 60 bulan, dan tanpa sebarang kejutan.",
+        disclaimer: "*Tertakluk kepada terma & syarat",
       },
     });
 
@@ -214,8 +232,9 @@ async function seed() {
         accent: "gold",
         eyebrow: "First Class Smartphone Hire Purchase Financing",
         title: "Smart Financing for\nYour Next Smartphone",
-        body: "Fund your next tech upgrade effortlessly. First Class Credit is bringing you hassle-free, accessible smartphone financing with flexible terms to Kuching and beyond.",
+        body: "Upgrade your smartphone easily with hassle-free, accessible payment plans from First Class Credit across Kuching and beyond.",
         backgroundImage: phoneBg,
+        mobileBackgroundImage: phoneBgMobile,
         applyHref: "/apply?type=smartphone",
         howItWorksHref: "/objective-financing",
       },
@@ -227,7 +246,7 @@ async function seed() {
       data: {
         eyebrow: "Pembiayaan Sewa Beli Telefon Pintar First Class",
         title: "Pembiayaan Bijak untuk\nTelefon Pintar Baharu Anda",
-        body: "Biayai naik taraf teknologi anda dengan mudah. First Class Credit membawakan pembiayaan telefon pintar yang mudah diakses dan tanpa kerumitan, dengan terma fleksibel untuk Kuching dan sekitarnya.",
+        body: "Naik taraf telefon pintar anda dengan mudah melalui pelan bayaran yang tanpa kerumitan dan mudah diakses daripada First Class Credit, di Kuching dan sekitarnya.",
       },
     });
     console.log("✓ Hero Banners");
@@ -376,7 +395,7 @@ async function seed() {
             text: "Driving Malaysians forward with simple, transparent motorcycle HP financing.",
           },
           stats: [
-            { value: "90%", style: "navy", icon: "clock", label: "Maximum financing margin" },
+            { value: "90%", style: "navy", icon: "clock", label: "Maximum financing margin", note: "*T&C apply" },
             { value: "60", style: "light", icon: "calendar", label: "Months maximum tenure" },
             { value: "24–48h", style: "light", icon: "bolt", label: "Pre-approval turnaround" },
             { value: "10%", style: "light", icon: "percent", label: "Fixed interest per annum" },
@@ -397,7 +416,7 @@ async function seed() {
             { value: "36", style: "light", icon: "calendar", label: "Months maximum tenure" },
             { value: "24–48h", style: "light", icon: "bolt", label: "Pre-approval turnaround" },
             { value: "10%", style: "navy", icon: "percent", label: "Per annum effective interest rate" },
-            { value: "", style: "navy", icon: "apple", label: "iPhone 17 Full Lineup Now Available" },
+            { value: "", style: "navy", icon: "phone", label: "iPhone 17 Full Lineup Now Available" },
           ],
         },
       },
@@ -434,7 +453,7 @@ async function seed() {
           },
           stats: withIds<StatRow>(
             [
-              { value: "90%", style: "navy", icon: "clock", label: "Margin pembiayaan maksimum" },
+              { value: "90%", style: "navy", icon: "clock", label: "Margin pembiayaan maksimum", note: "*Tertakluk kepada terma & syarat" },
               { value: "60", style: "light", icon: "calendar", label: "Bulan tempoh maksimum" },
               { value: "24–48j", style: "light", icon: "bolt", label: "Tempoh pra-kelulusan" },
               { value: "10%", style: "light", icon: "percent", label: "Faedah tetap setahun" },
@@ -457,7 +476,7 @@ async function seed() {
               { value: "36", style: "light", icon: "calendar", label: "Bulan tempoh maksimum" },
               { value: "24–48j", style: "light", icon: "bolt", label: "Tempoh pra-kelulusan" },
               { value: "10%", style: "navy", icon: "percent", label: "Kadar faedah efektif setahun" },
-              { value: "", style: "navy", icon: "apple", label: "iPhone 17 Full Lineup Kini Tersedia" },
+              { value: "", style: "navy", icon: "phone", label: "iPhone 17 Full Lineup Kini Tersedia" },
             ],
             savedImpact.smartphone?.stats,
           ),

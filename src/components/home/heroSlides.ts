@@ -1,8 +1,12 @@
 import type { HeroSlide } from "./HomeHero";
-import type { HeroBanner } from "@/payload-types";
+import type { HeroBanner, Media } from "@/payload-types";
 import { localizeHref, type Locale } from "@/lib/locale";
 
 type Labels = { apply: string; how: string };
+
+function imageUrl(v: number | Media | null | undefined): string {
+  return v && typeof v === "object" && v.url ? v.url : "";
+}
 
 /**
  * Map CMS hero banners to the shape HomeHero renders. Hrefs are localized for
@@ -13,22 +17,17 @@ export function bannersToSlides(
   locale: Locale,
   labels: Labels,
 ): HeroSlide[] {
-  return banners.map((b) => {
-    const img =
-      typeof b.backgroundImage === "object" && b.backgroundImage?.url
-        ? b.backgroundImage.url
-        : "";
-    return {
-      key: String(b.id),
-      eyebrow: b.eyebrow,
-      accent: (b.accent as HeroSlide["accent"]) ?? "sky",
-      title: b.title,
-      body: b.body,
-      bg: img,
-      applyHref: localizeHref(b.applyHref, locale),
-      howHref: localizeHref(b.howItWorksHref, locale),
-      applyLabel: labels.apply,
-      howLabel: labels.how,
-    };
-  });
+  return banners.map((b) => ({
+    key: String(b.id),
+    eyebrow: b.eyebrow,
+    title: b.title,
+    body: b.body,
+    disclaimer: b.disclaimer || undefined,
+    bg: imageUrl(b.backgroundImage),
+    bgMobile: imageUrl(b.mobileBackgroundImage) || undefined,
+    applyHref: localizeHref(b.applyHref, locale),
+    howHref: localizeHref(b.howItWorksHref, locale),
+    applyLabel: labels.apply,
+    howLabel: labels.how,
+  }));
 }

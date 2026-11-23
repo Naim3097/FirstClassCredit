@@ -13,6 +13,8 @@ type Variant = "navy" | "light";
 export interface ImpactStat {
   value: string;
   label: string;
+  /** Optional small print under the label, e.g. "*T&C apply". */
+  note?: string;
   variant: Variant;
   icon: IconKey | string;
 }
@@ -59,7 +61,7 @@ const SERVICES: Record<Locale, ImpactService[]> = {
         text: "Driving Malaysians forward with simple, transparent motorcycle HP financing.",
       },
       stats: [
-        { value: "90%", label: "Maximum financing margin", variant: "navy", icon: "clock" },
+        { value: "90%", label: "Maximum financing margin", note: "*T&C apply", variant: "navy", icon: "clock" },
         { value: "60", label: "Months maximum tenure", variant: "light", icon: "calendar" },
         { value: "24–48h", label: "Pre-approval turnaround", variant: "light", icon: "bolt" },
         { value: "10%", label: "Fixed interest per annum", variant: "light", icon: "percent" },
@@ -81,7 +83,7 @@ const SERVICES: Record<Locale, ImpactService[]> = {
         { value: "36", label: "Months maximum tenure", variant: "light", icon: "calendar" },
         { value: "24–48h", label: "Pre-approval turnaround", variant: "light", icon: "bolt" },
         { value: "10%", label: "Per annum effective interest rate", variant: "navy", icon: "percent" },
-        { value: "", label: "iPhone 17 Full Lineup Now Available", variant: "navy", icon: "apple" },
+        { value: "", label: "iPhone 17 Full Lineup Now Available", variant: "navy", icon: "phone" },
       ],
     },
   ],
@@ -99,7 +101,7 @@ const SERVICES: Record<Locale, ImpactService[]> = {
         text: "Membawa rakyat Malaysia ke hadapan dengan pembiayaan sewa beli motosikal yang mudah dan telus.",
       },
       stats: [
-        { value: "90%", label: "Margin pembiayaan maksimum", variant: "navy", icon: "clock" },
+        { value: "90%", label: "Margin pembiayaan maksimum", note: "*Tertakluk kepada terma & syarat", variant: "navy", icon: "clock" },
         { value: "60", label: "Bulan tempoh maksimum", variant: "light", icon: "calendar" },
         { value: "24–48j", label: "Tempoh pra-kelulusan", variant: "light", icon: "bolt" },
         { value: "10%", label: "Faedah tetap setahun", variant: "light", icon: "percent" },
@@ -121,7 +123,7 @@ const SERVICES: Record<Locale, ImpactService[]> = {
         { value: "36", label: "Bulan tempoh maksimum", variant: "light", icon: "calendar" },
         { value: "24–48j", label: "Tempoh pra-kelulusan", variant: "light", icon: "bolt" },
         { value: "10%", label: "Kadar faedah efektif setahun", variant: "navy", icon: "percent" },
-        { value: "", label: "iPhone 17 Full Lineup Kini Tersedia", variant: "navy", icon: "apple" },
+        { value: "", label: "iPhone 17 Full Lineup Kini Tersedia", variant: "navy", icon: "phone" },
       ],
     },
   ],
@@ -142,25 +144,25 @@ function StatCard({ stat }: { stat: ImpactStat }) {
       >
         <Icon name={stat.icon} size={18} />
       </div>
-      {stat.value ? (
-        <div className="min-w-0 flex-1 lg:flex lg:items-center lg:gap-3">
-          <p
-            className={`text-[22px] md:text-[26px] lg:text-[25px] font-bold leading-none tracking-tight whitespace-nowrap ${
-              navy ? "text-[#FCDB81]" : "text-[#253A7D]"
-            }`}
-          >
-            {stat.value}
-          </p>
-          <p
-            className={`text-[11.5px] md:text-[12px] mt-1.5 lg:mt-0 leading-snug ${
-              navy ? "text-white/70" : "text-[#272A33]/65"
-            }`}
-          >
-            {stat.label}
-          </p>
-        </div>
-      ) : (
-        <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1">
+        {stat.value ? (
+          <div className="lg:flex lg:items-center lg:gap-3">
+            <p
+              className={`text-[22px] md:text-[26px] lg:text-[25px] font-bold leading-none tracking-tight whitespace-nowrap ${
+                navy ? "text-[#FCDB81]" : "text-[#253A7D]"
+              }`}
+            >
+              {stat.value}
+            </p>
+            <p
+              className={`text-[11.5px] md:text-[12px] mt-1.5 lg:mt-0 leading-snug ${
+                navy ? "text-white/70" : "text-[#272A33]/65"
+              }`}
+            >
+              {stat.label}
+            </p>
+          </div>
+        ) : (
           <p
             className={`text-[13px] md:text-[14px] font-bold leading-snug ${
               navy ? "text-white" : "text-[#253A7D]"
@@ -168,8 +170,17 @@ function StatCard({ stat }: { stat: ImpactStat }) {
           >
             {stat.label}
           </p>
-        </div>
-      )}
+        )}
+        {stat.note && (
+          <p
+            className={`mt-1.5 text-[10.5px] md:text-[11px] leading-snug ${
+              navy ? "text-white/60" : "text-[#272A33]/55"
+            }`}
+          >
+            {stat.note}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -230,7 +241,7 @@ export default function ImpactShowcase({
             <div className="mt-7">
               <Link
                 href={localizeHref(service.button.href, locale)}
-                className="inline-flex items-center px-5 py-2.5 bg-[#0d2461] text-white text-[13.5px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#253A7D]"
+                className="inline-flex items-center px-5 py-2.5 bg-[#47A7DD] text-white text-[13.5px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#2C76BB]"
               >
                 {service.button.text}
               </Link>

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import LoanCalculator from "@/components/LoanCalculator";
 import FAQAccordion from "@/components/FAQAccordion";
@@ -7,7 +6,9 @@ import EligibilitySection from "@/components/EligibilitySection";
 import { mapEligibilityRows } from "@/components/eligibilityData";
 import { faqsToItems } from "@/components/faqItems";
 import { getEligibility, getSiteSettings, getFAQs } from "@/lib/content";
-import { HeroReveal, Reveal, StaggerChildren } from "@/components/ScrollAnimations";
+import { Reveal, StaggerChildren } from "@/components/ScrollAnimations";
+import PageBanner from "@/components/PageBanner";
+import ApplySteps from "@/components/ApplySteps";
 
 const FALLBACK_ELIGIBILITY = [
   { icon: "person", label: "Warganegara", value: "Warganegara Malaysia" },
@@ -110,63 +111,27 @@ export default async function FinancingHPMs() {
   return (
     <>
       {/* ===== VF-S01 HERO ===== */}
-      <section className="relative bg-[#0d2461] overflow-hidden">
-        {/* Right-side motorcycle image */}
-        <div className="absolute inset-0">
-          {/* Mobile image (hidden on lg+) */}
-          <Image
-            src="/moped-mobile-view.jpg"
-            alt=""
-            fill
-            className="object-cover object-center lg:hidden"
-            priority
-          />
-          {/* Desktop image (hidden on mobile) */}
-          <Image
-            src="/moped-bike-2.jpg"
-            alt=""
-            fill
-            className="object-cover object-right hidden lg:block"
-            priority
-          />
-          {/* Left-to-right gradient: minimal overlay */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(90deg, #0d2461 0%, #0d2461 20%, rgba(13,36,97,0.75) 38%, rgba(13,36,97,0.15) 60%, rgba(13,36,97,0.0) 100%)",
-            }}
-          />
-          {/* Subtle bottom navy fade */}
-          <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#0d2461]/30 to-transparent" />
-        </div>
-
-        <div className="relative z-10 max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16 pt-28 md:pt-36 pb-24 md:pb-32 lg:pb-40 min-h-[580px] md:min-h-[680px] lg:min-h-[740px] flex items-center">
-          <HeroReveal className="max-w-[600px]">
-            <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-[2.5px] md:tracking-[3px] text-[#47A7DD] mb-4 md:mb-5">
-              Pembiayaan Sewa Beli Motosikal First Class
-            </p>
-            <h1 className="text-[34px] sm:text-[42px] md:text-[52px] lg:text-[60px] font-bold leading-[1.05] text-white tracking-[-0.02em] mb-5 md:mb-6">
-              Membiayai Motosikal<br className="hidden sm:block" /> Baharu Anda, Dipermudahkan
-            </h1>
-            <p className="text-[14px] md:text-[16px] text-white/70 max-w-[440px] mb-8 md:mb-10 leading-[1.65]">
-              Pembiayaan Sewa Beli yang pantas, fleksibel dan telus untuk
-              motosikal baharu dan terpakai — margin sehingga 90% dan tempoh
-              sehingga 5 tahun, tertakluk sepenuhnya di bawah Akta Sewa Beli 1967.
-            </p>
-            <div className="flex items-center gap-5 md:gap-7">
-              <a
-                href="/ms/apply"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center px-6 md:px-7 py-3 md:py-3.5 bg-[#EE4720] text-white text-[14px] md:text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33]"
-              >
-                Mohon Sekarang
-              </a>
-            </div>
-          </HeroReveal>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow="Pembiayaan Sewa Beli Motosikal First Class"
+        title={
+          <>
+            Membiayai Motosikal<br className="hidden sm:block" /> Baharu Anda, Dipermudahkan
+          </>
+        }
+        body="Pembiayaan Sewa Beli yang pantas, fleksibel dan telus untuk motosikal baharu dan terpakai — margin sehingga 90% dan tempoh sehingga 5 tahun, tertakluk sepenuhnya di bawah Akta Sewa Beli 1967."
+        disclaimer="*Tertakluk kepada terma & syarat"
+        image="/moped-bike-2.jpg"
+        mobileImage="/moped-mobile-view.jpg"
+      >
+        <a
+          href="/ms/apply"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center px-6 md:px-7 py-3 md:py-3.5 bg-[#EE4720] text-white text-[14px] md:text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33]"
+        >
+          Mohon Sekarang
+        </a>
+      </PageBanner>
 
       {/* ===== VF-S02 WHY US ===== */}
       <section className="py-14 md:py-20 bg-white">
@@ -287,114 +252,28 @@ export default async function FinancingHPMs() {
       </section>
 
       {/* ===== VF-S05 HOW TO APPLY ===== */}
-      <section className="py-14 md:py-20 bg-white">
-        <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
-          <Reveal className="text-center mb-10 md:mb-12">
-            <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-[2.5px] text-[#2C76BB] mb-3 md:mb-4">
-              Cara memohon
-            </p>
-            <h2 className="text-[26px] md:text-[32px] lg:text-[36px] font-bold text-[#272A33] leading-[1.15] tracking-tight max-w-[640px] mx-auto">
-              Langkah Mudah untuk Anda Mula Menunggang
-            </h2>
-          </Reveal>
-
-          <StaggerChildren className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-8 lg:gap-6 relative">
-            {/* Connecting dotted line (desktop) — vertically centered on the icon circles */}
-            <div
-              className="hidden lg:block absolute left-[12.5%] right-[12.5%] border-t-2 border-dashed border-[#B8D4EF] z-0"
-              style={{ top: "76px" }}
-              aria-hidden
-            />
-            {[
-              {
-                n: 1,
-                title: "Anggarkan Pinjaman Anda",
-                desc: "Gunakan kalkulator dalam talian kami untuk mencari ansuran bulanan yang sesuai dengan bajet anda.",
-                icon: (
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="4" y="2" width="16" height="20" rx="2" />
-                    <line x1="8" y1="6" x2="16" y2="6" />
-                    <line x1="8" y1="11" x2="10" y2="11" />
-                    <line x1="13" y1="11" x2="16" y2="11" />
-                    <line x1="8" y1="15" x2="10" y2="15" />
-                    <line x1="13" y1="15" x2="16" y2="15" />
-                    <line x1="8" y1="19" x2="10" y2="19" />
-                    <line x1="13" y1="19" x2="16" y2="19" />
-                  </svg>
-                ),
-              },
-              {
-                n: 2,
-                title: "Permohonan dalam Talian Pantas",
-                desc: "Isi borang permohonan 5 minit kami dengan butiran motosikal dan peribadi anda.",
-                icon: (
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="2" y="4" width="20" height="13" rx="2" />
-                    <line x1="2" y1="20" x2="22" y2="20" />
-                  </svg>
-                ),
-              },
-              {
-                n: 3,
-                title: "Pengesahan Pantas",
-                desc: "Pasukan kami menyemak profil anda dan menghubungi anda melalui WhatsApp dalam masa 24–48 jam untuk pra-kelulusan.",
-                icon: (
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="5" y="4" width="14" height="18" rx="2" />
-                    <path d="M9 4V2.5h6V4" />
-                    <line x1="8" y1="10" x2="16" y2="10" />
-                    <line x1="8" y1="14" x2="14" y2="14" />
-                  </svg>
-                ),
-              },
-              {
-                n: 4,
-                title: "Tandatangan & Tunggang",
-                desc: "Tandatangani Perjanjian Sewa Beli anda, jelaskan downpayment, dan ambil motosikal anda.",
-                icon: (
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="8" cy="15" r="4" />
-                    <path d="M11 12l9-9 2 2-2 2 1 1-2 2-1-1-3 3" />
-                  </svg>
-                ),
-              },
-            ].map((s) => (
-              <div key={s.n} className="relative z-10 text-center px-2">
-                {/* Number badge */}
-                <div className="w-7 h-7 mx-auto rounded-full bg-white border-2 border-[#2C76BB] flex items-center justify-center text-[#2C76BB] text-[12px] font-bold mb-3">
-                  {s.n}
-                </div>
-                {/* Icon — blue gradient circle */}
-                <div
-                  className="w-16 h-16 md:w-[72px] md:h-[72px] mx-auto rounded-full flex items-center justify-center mb-5 shadow-md"
-                  style={{ background: "linear-gradient(135deg, #47A7DD 0%, #2C76BB 45%, #0d2461 100%)" }}
-                >
-                  {s.icon}
-                </div>
-                <h4 className="text-[15px] md:text-[16px] font-semibold text-[#272A33] mb-2.5">
-                  {s.title}
-                </h4>
-                <p className="text-[13px] md:text-[13.5px] text-[var(--text-secondary)] leading-relaxed max-w-[220px] mx-auto">
-                  {s.desc}
-                </p>
-              </div>
-            ))}
-          </StaggerChildren>
-
-          <Reveal delay={0.2}>
-            <div className="mt-10 md:mt-12 flex justify-center">
-              <a
-                href="/ms/apply"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center px-7 md:px-8 py-3.5 md:py-4 bg-[#EE4720] text-white text-[14px] md:text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33]"
-              >
-                Mulakan Permohonan Anda
-              </a>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <ApplySteps
+        heading="Cara Memohon Pembiayaan Motosikal dalam 3 Langkah Mudah"
+        steps={[
+          {
+            title: "Mohon dalam Talian dalam Masa 5 Minit",
+            desc: "Klik “Mohon Sekarang” untuk mengisi borang ringkas dengan butiran motosikal dan peribadi anda.",
+            icon: "form",
+          },
+          {
+            title: "Dapatkan Pra-kelulusan melalui WhatsApp",
+            desc: "Pasukan kami akan menyemak permohonan anda dan menghubungi anda melalui WhatsApp dalam masa 24–48 jam. Masih memilih motosikal? Anda boleh menukar model sebelum menandatangani perjanjian.",
+            icon: "whatsapp",
+          },
+          {
+            title: "Tandatangan & Tunggang",
+            desc: "Tandatangani perjanjian anda, bayar downpayment, dan ambil motosikal anda.",
+            icon: "key",
+          },
+        ]}
+        ctaLabel="Mohon Sekarang"
+        ctaHref="/ms/apply"
+      />
 
       {/* ===== VF-S06 FAQ ===== */}
       <section className="py-14 md:py-20 bg-[#f7f4ef]">

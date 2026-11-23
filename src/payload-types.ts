@@ -212,9 +212,6 @@ export interface HeroBanner {
    * Lower numbers appear first.
    */
   order?: number | null;
-  /**
-   * Colour of the eyebrow text.
-   */
   accent: 'sky' | 'gold';
   /**
    * Small uppercase label above the title.
@@ -225,7 +222,18 @@ export interface HeroBanner {
    */
   title: string;
   body: string;
+  /**
+   * Optional small print under the buttons, e.g. "*T&C apply". Leave blank to hide.
+   */
+  disclaimer?: string | null;
+  /**
+   * 2560 × 906 px. Keep the left side light and the visual on the right — the text sits on the left.
+   */
   backgroundImage: number | Media;
+  /**
+   * 812 × 1937 px portrait. Keep the top light — the text sits at the top on phones. Falls back to the desktop image when empty.
+   */
+  mobileBackgroundImage?: (number | null) | Media;
   /**
    * Destination for the "Apply Now" button.
    */
@@ -453,6 +461,7 @@ export interface FinancingPage {
                 | 'bolt'
                 | 'percent'
                 | 'clock'
+                | 'phone'
                 | 'apple'
                 | 'person'
                 | 'document'
@@ -502,6 +511,7 @@ export interface FinancingPage {
                 | 'bolt'
                 | 'percent'
                 | 'clock'
+                | 'phone'
                 | 'apple'
                 | 'person'
                 | 'document'
@@ -717,7 +727,9 @@ export interface HeroBannersSelect<T extends boolean = true> {
   eyebrow?: T;
   title?: T;
   body?: T;
+  disclaimer?: T;
   backgroundImage?: T;
+  mobileBackgroundImage?: T;
   applyHref?: T;
   howItWorksHref?: T;
   updatedAt?: T;
@@ -1028,6 +1040,7 @@ export interface HomeImpact {
                 | 'bolt'
                 | 'percent'
                 | 'clock'
+                | 'phone'
                 | 'apple'
                 | 'person'
                 | 'document'
@@ -1037,6 +1050,10 @@ export interface HomeImpact {
               )
             | null;
           label: string;
+          /**
+           * Optional small print under the label, e.g. "*T&C apply". Leave blank to hide.
+           */
+          note?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -1078,6 +1095,7 @@ export interface HomeImpact {
                 | 'bolt'
                 | 'percent'
                 | 'clock'
+                | 'phone'
                 | 'apple'
                 | 'person'
                 | 'document'
@@ -1087,6 +1105,10 @@ export interface HomeImpact {
               )
             | null;
           label: string;
+          /**
+           * Optional small print under the label, e.g. "*T&C apply". Leave blank to hide.
+           */
+          note?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -1154,6 +1176,7 @@ export interface Eligibility {
                 | 'bolt'
                 | 'percent'
                 | 'clock'
+                | 'phone'
                 | 'apple'
                 | 'person'
                 | 'document'
@@ -1192,6 +1215,7 @@ export interface Eligibility {
                 | 'bolt'
                 | 'percent'
                 | 'clock'
+                | 'phone'
                 | 'apple'
                 | 'person'
                 | 'document'
@@ -1323,6 +1347,15 @@ export interface ApplySetting {
       smartphoneTenure?: boolean | null;
     };
     /**
+     * The phones customers can pick in the Device Model dropdown, in this order (same list for English and BM). Drag to reorder. While empty, the form offers: iPhone 17, iPhone 17 Pro, iPhone 17 Pro Max, iPhone 18, iPhone 18 Pro, iPhone 18 Pro Max, Samsung Galaxy Z Flip 8, Samsung Galaxy S26+, Samsung Galaxy S26 Ultra.
+     */
+    deviceModels?:
+      | {
+          name: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
      * Turn every question in this step off and the step is skipped entirely.
      */
     financialProfile?: {
@@ -1408,6 +1441,7 @@ export interface HomeImpactSelect<T extends boolean = true> {
               style?: T;
               icon?: T;
               label?: T;
+              note?: T;
               id?: T;
             };
       };
@@ -1434,6 +1468,7 @@ export interface HomeImpactSelect<T extends boolean = true> {
               style?: T;
               icon?: T;
               label?: T;
+              note?: T;
               id?: T;
             };
       };
@@ -1566,6 +1601,12 @@ export interface ApplySettingsSelect<T extends boolean = true> {
           | {
               deviceModel?: T;
               smartphoneTenure?: T;
+            };
+        deviceModels?:
+          | T
+          | {
+              name?: T;
+              id?: T;
             };
         financialProfile?:
           | T

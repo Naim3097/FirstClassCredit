@@ -48,6 +48,15 @@ const statsField: Field = {
       localized: true,
       required: true,
     },
+    {
+      name: "note",
+      type: "text",
+      localized: true,
+      admin: {
+        description:
+          'Optional small print under the label, e.g. "*T&C apply". Leave blank to hide.',
+      },
+    },
   ],
 };
 

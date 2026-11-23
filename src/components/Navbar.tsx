@@ -20,8 +20,8 @@ const NAV = {
       { href: "/contact", label: "Contact" },
     ],
     svc: [
-      { href: "/financing-hp", label: "First Class Motorcycle HP Financing" },
-      { href: "/objective-financing", label: "First Class Smartphone HP Financing" },
+      { href: "/financing-hp", name: "First Class Motorcycle HP Financing" },
+      { href: "/objective-financing", name: "First Class Smartphone HP Financing" },
     ],
   },
   ms: {
@@ -34,8 +34,8 @@ const NAV = {
       { href: "/contact", label: "Hubungi Kami" },
     ],
     svc: [
-      { href: "/financing-hp", label: "Pembiayaan Sewa Beli Motosikal First Class" },
-      { href: "/objective-financing", label: "Pembiayaan Sewa Beli Telefon Pintar First Class" },
+      { href: "/financing-hp", name: "Pembiayaan Sewa Beli Motosikal First Class" },
+      { href: "/objective-financing", name: "Pembiayaan Sewa Beli Telefon Pintar First Class" },
     ],
   },
 } as const;
@@ -48,11 +48,12 @@ export default function Navbar({ services }: { services?: NavServices }) {
 
   const locale = getLocale(pathname);
   const t = NAV[locale];
-  // Prefer CMS-managed services; fall back to the built-in list when empty.
+  // Prefer CMS-managed services; fall back to the built-in list when empty
+  // (no database locally, or the Services collection is empty).
   const svc: SvcItem[] =
     services?.[locale] && services[locale].length > 0
       ? services[locale]
-      : (t.svc as unknown as SvcItem[]);
+      : [...t.svc];
   const homeHref = localizeHref("/", locale);
   const applyHref = localizeHref("/apply", locale);
   const otherHref = toggleLocalePath(pathname);
@@ -74,15 +75,19 @@ export default function Navbar({ services }: { services?: NavServices }) {
     return () => { document.body.style.overflow = ""; };
   }, [open]);
 
+  // Solid white bar with the logo in its original colours on every page
+  // (client feedback). It is sticky rather than fixed, so it takes up its own
+  // 72px and page banners start below it instead of underneath it.
+  const linkClass = (active: boolean) =>
+    `text-[14px] font-medium transition-colors duration-300 ${
+      active ? "text-[#2C76BB]" : "text-[#272A33] hover:text-[#2C76BB]"
+    }`;
+
   return (
     <>
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? "bg-white/95 backdrop-blur-md shadow-[0_1px_0_#e8e8e0]"
-          : open
-          ? "bg-white shadow-[0_1px_0_#e8e8e0]"
-          : "bg-transparent"
+      className={`sticky top-0 z-50 bg-white border-b border-[#e8e8e0] transition-shadow duration-300 ${
+        scrolled ? "shadow-[0_6px_24px_-14px_rgba(13,36,97,0.35)]" : ""
       }`}
     >
       <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16 h-[72px] flex items-center justify-between">
@@ -93,9 +98,7 @@ export default function Navbar({ services }: { services?: NavServices }) {
             alt="First Class Credit"
             width={160}
             height={50}
-            className={`h-7 lg:h-10 w-auto object-contain transition-all duration-500 ${
-              scrolled || open ? "" : "brightness-0 invert"
-            }`}
+            className="h-7 lg:h-10 w-auto object-contain"
             priority
           />
         </Link>
@@ -103,18 +106,7 @@ export default function Navbar({ services }: { services?: NavServices }) {
         {/* Desktop links */}
         <div className="hidden lg:flex items-center gap-7">
           {/* Home */}
-          <Link
-            href={homeHref}
-            className={`text-[14px] font-medium transition-colors duration-300 ${
-              pathname === homeHref
-                ? scrolled
-                  ? "text-[#2C76BB]"
-                  : "text-white"
-                : scrolled
-                ? "text-[#272A33]/70 hover:text-[#272A33]"
-                : "text-white/70 hover:text-white"
-            }`}
-          >
+          <Link href={homeHref} className={linkClass(pathname === homeHref)}>
             {t.home}
           </Link>
 
@@ -124,12 +116,8 @@ export default function Navbar({ services }: { services?: NavServices }) {
               type="button"
               className={`flex items-center gap-1.5 text-[14px] font-medium transition-colors duration-300 ${
                 servicesActive
-                  ? scrolled
-                    ? "text-[#2C76BB]"
-                    : "text-white"
-                  : scrolled
-                  ? "text-[#272A33]/70 group-hover:text-[#272A33]"
-                  : "text-white/70 group-hover:text-white"
+                  ? "text-[#2C76BB]"
+                  : "text-[#272A33] group-hover:text-[#2C76BB]"
               }`}
               aria-haspopup="true"
             >
@@ -178,15 +166,7 @@ export default function Navbar({ services }: { services?: NavServices }) {
               <Link
                 key={link.href}
                 href={href}
-                className={`text-[14px] font-medium transition-colors duration-300 ${
-                  pathname === href
-                    ? scrolled
-                      ? "text-[#2C76BB]"
-                      : "text-white"
-                    : scrolled
-                    ? "text-[#272A33]/70 hover:text-[#272A33]"
-                    : "text-white/70 hover:text-white"
-                }`}
+                className={linkClass(pathname === href)}
               >
                 {link.label}
               </Link>
@@ -197,11 +177,7 @@ export default function Navbar({ services }: { services?: NavServices }) {
           <Link
             href={otherHref}
             aria-label={`Switch to ${otherLabel === "BM" ? "Bahasa Malaysia" : "English"}`}
-            className={`text-[13px] font-semibold rounded-full border px-3 py-1 transition-colors duration-300 ${
-              scrolled
-                ? "border-[#272A33]/25 text-[#272A33]/70 hover:text-[#2C76BB] hover:border-[#2C76BB]/50"
-                : "border-white/40 text-white/80 hover:text-white hover:border-white"
-            }`}
+            className="text-[13px] font-semibold rounded-full border border-[#272A33]/70 text-[#272A33] px-3 py-1 transition-colors duration-300 hover:text-[#2C76BB] hover:border-[#2C76BB]"
           >
             {otherLabel}
           </Link>
@@ -223,19 +199,19 @@ export default function Navbar({ services }: { services?: NavServices }) {
           aria-label="Toggle menu"
         >
           <span
-            className={`absolute block w-5 h-[1.5px] transition-all duration-300 ${
-              scrolled || open ? "bg-[#272A33]" : "bg-white"
-            } ${open ? "rotate-45" : "-translate-y-[5px]"}`}
+            className={`absolute block w-5 h-[1.5px] bg-[#272A33] transition-all duration-300 ${
+              open ? "rotate-45" : "-translate-y-[5px]"
+            }`}
           />
           <span
-            className={`absolute block w-5 h-[1.5px] transition-all duration-300 ${
-              scrolled || open ? "bg-[#272A33]" : "bg-white"
-            } ${open ? "opacity-0" : ""}`}
+            className={`absolute block w-5 h-[1.5px] bg-[#272A33] transition-all duration-300 ${
+              open ? "opacity-0" : ""
+            }`}
           />
           <span
-            className={`absolute block w-5 h-[1.5px] transition-all duration-300 ${
-              scrolled || open ? "bg-[#272A33]" : "bg-white"
-            } ${open ? "-rotate-45" : "translate-y-[5px]"}`}
+            className={`absolute block w-5 h-[1.5px] bg-[#272A33] transition-all duration-300 ${
+              open ? "-rotate-45" : "translate-y-[5px]"
+            }`}
           />
         </button>
       </div>
