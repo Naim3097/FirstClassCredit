@@ -16,5 +16,15 @@ export const BANNER_MIN_H_LG = "lg:min-h-[max(500px,35.39vw)]";
  */
 export const PHONE_HERO_MEDIA = "w-full aspect-video md:hidden";
 
+/**
+ * Phones, banners with the client's portrait mobile artwork (812×1937, empty
+ * top for text, subject below): a slightly taller 4:3 picture, cropped to the
+ * subject (client comments R3, slide 8).
+ */
+export const PHONE_HERO_ART = "w-full aspect-[4/3] md:hidden";
+
+/** Crop for the portrait mobile artwork in the 4:3 phone picture. */
+export const PHONE_ART_POSITION = "center 66%";
+
 /** Phones: padding around the banner copy, shared by every page banner. */
 export const PHONE_HERO_COPY_PAD = "pt-9 pb-7";

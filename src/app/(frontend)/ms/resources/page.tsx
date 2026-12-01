@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import PageBanner from "@/components/PageBanner";
@@ -117,6 +119,16 @@ const vehicleFAQ = [
       "Menurut undang-undang, pengambilan semula hanya boleh berlaku selepas anda gagal membayar dua (2) ansuran berturut-turut dan telah disampaikan notis Jadual Keempat (notis 21 hari).",
   },
 ];
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/resources",
+    locale: "ms",
+    title: "Sumber | First Class Credit",
+    description:
+      "Panduan lengkap anda untuk memahami pembiayaan Sewa Beli, meningkatkan profil kredit anda, dan membuat keputusan bijak untuk naik taraf motosikal atau telefon.",
+  });
+}
 
 export default async function ResourcesMs() {
   const [faqMoto, faqPhone, cmsPosts] = await Promise.all([

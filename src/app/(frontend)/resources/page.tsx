@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import PageBanner from "@/components/PageBanner";
@@ -104,6 +106,16 @@ const vehicleFAQ = [
       "By law, repossession can only occur after you have defaulted on two (2) successive instalments and have been served a Fourth Schedule notice (21-day notice).",
   },
 ];
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/resources",
+    locale: "en",
+    title: "Resources | First Class Credit",
+    description:
+      "Your complete guide to understanding hire purchase financing, improving your credit profile, and making smart decisions for your motorcycle or smartphone.",
+  });
+}
 
 export default async function Resources() {
   const [faqMoto, faqPhone, cmsPosts] = await Promise.all([

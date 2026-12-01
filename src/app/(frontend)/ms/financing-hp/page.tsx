@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import LoanCalculator from "@/components/LoanCalculator";
 import FAQAccordion from "@/components/FAQAccordion";
@@ -6,6 +8,7 @@ import EligibilitySection from "@/components/EligibilitySection";
 import { mapEligibilityRows } from "@/components/eligibilityData";
 import { faqsToItems } from "@/components/faqItems";
 import { getEligibility, getSiteSettings, getFAQs } from "@/lib/content";
+import { pdsHref } from "@/lib/pds";
 import { Reveal, StaggerChildren } from "@/components/ScrollAnimations";
 import PageBanner from "@/components/PageBanner";
 import ApplySteps from "@/components/ApplySteps";
@@ -96,6 +99,16 @@ const hpFAQ = [
   },
 ];
 
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/financing-hp",
+    locale: "ms",
+    title: "Pembiayaan Sewa Beli Motosikal | First Class Credit",
+    description:
+      "Pembiayaan Sewa Beli yang pantas, fleksibel dan telus untuk motosikal baharu dan terpakai - margin sehingga 90% dan tempoh sehingga 5 tahun.",
+  });
+}
+
 export default async function FinancingHPMs() {
   const [elig, settings, faqs] = await Promise.all([
     getEligibility("ms"),
@@ -107,6 +120,7 @@ export default async function FinancingHPMs() {
     ? mapEligibilityRows(eligGroup)
     : FALLBACK_ELIGIBILITY;
   const faqItems = faqs.length > 0 ? faqsToItems(faqs) : hpFAQ;
+  const motorcyclePds = pdsHref(settings, "motorcycle");
 
   return (
     <>
@@ -118,7 +132,7 @@ export default async function FinancingHPMs() {
             Membiayai Motosikal<br className="hidden sm:block" /> Baharu Anda, Dipermudahkan
           </>
         }
-        body="Pembiayaan Sewa Beli yang pantas, fleksibel dan telus untuk motosikal baharu dan terpakai — margin sehingga 90% dan tempoh sehingga 5 tahun, tertakluk sepenuhnya di bawah Akta Sewa Beli 1967."
+        body="Pembiayaan Sewa Beli yang pantas, fleksibel dan telus untuk motosikal baharu dan terpakai — margin sehingga 100% dan tempoh sehingga 5 tahun, tertakluk sepenuhnya di bawah Akta Sewa Beli 1967."
         disclaimer="*Tertakluk kepada terma & syarat"
         image="/moped-bike-2.jpg"
         mobileImage="/moped-mobile-view.jpg"
@@ -216,7 +230,7 @@ export default async function FinancingHPMs() {
         checkLabel="Semak Kelayakan Anda"
         checkHref="/ms/apply"
         pdsLabel="Lihat Product Disclosure Sheet (PDS)"
-        pdsHref={settings?.motorcyclePdsUrl || "/motorcycle-hp-pds.pdf"}
+        pdsHref={motorcyclePds}
         rows={eligRows}
       />
 
@@ -246,7 +260,7 @@ export default async function FinancingHPMs() {
               </p>
             </Reveal>
             <Reveal delay={0.1} className="lg:col-span-8">
-              <LoanCalculator locale="ms" />
+              <LoanCalculator locale="ms" pdsHref={motorcyclePds} />
             </Reveal>
           </div>
         </div>

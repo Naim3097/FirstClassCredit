@@ -5,9 +5,17 @@ import { RichText } from "@payloadcms/richtext-lexical/react";
 import { blogPostsMs, getPostBySlugMs } from "@/app/(frontend)/resources/blog/posts.bm";
 import type { BlogBlock } from "@/app/(frontend)/resources/blog/posts";
 import { getBlogPostBySlug, getBlogPosts } from "@/lib/content";
+import { buildDocMetadata } from "@/lib/seo";
 
-export function generateStaticParams() {
-  return blogPostsMs.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  // Prerender CMS articles as well as the built-in ones, so a post created in
+  // the admin panel gets a static page instead of only rendering on demand.
+  const cms = await getBlogPosts("ms");
+  const slugs = new Set([
+    ...cms.map((p) => p.slug),
+    ...blogPostsMs.map((p) => p.slug),
+  ]);
+  return [...slugs].filter(Boolean).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -19,10 +27,14 @@ export async function generateMetadata({
   const cms = await getBlogPostBySlug("ms", slug);
   const post = cms ?? getPostBySlugMs(slug);
   if (!post) return { title: "Artikel tidak dijumpai" };
-  return {
+  // Only CMS articles carry an SEO override; the built-in posts have no group.
+  return buildDocMetadata({
+    path: `/resources/blog/${slug}`,
+    locale: "ms",
+    seo: cms?.seo,
     title: `${post.title} — First Class Credit`,
     description: post.excerpt,
-  };
+  });
 }
 
 function renderBlock(block: BlogBlock, i: number) {

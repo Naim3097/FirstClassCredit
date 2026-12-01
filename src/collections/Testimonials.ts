@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { revalidateHooks } from "@/lib/revalidate";
 
 /**
  * Customer reviews on the homepage. The layout shows one "featured" quote large
@@ -6,6 +7,7 @@ import type { CollectionConfig } from "payload";
  */
 export const Testimonials: CollectionConfig = {
   slug: "testimonials",
+  ...revalidateHooks,
   labels: { singular: "Testimonial", plural: "Testimonials" },
   access: {
     read: () => true,

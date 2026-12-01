@@ -8,6 +8,7 @@ import { buildConfig } from "payload";
 
 import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
+import { Documents } from "./collections/Documents";
 import { HeroBanners } from "./collections/HeroBanners";
 import { FAQs } from "./collections/FAQs";
 import { Services } from "./collections/Services";
@@ -15,12 +16,15 @@ import { Testimonials } from "./collections/Testimonials";
 import { SmartphoneProducts } from "./collections/SmartphoneProducts";
 import { FinancingPages } from "./collections/FinancingPages";
 import { BlogPosts } from "./collections/BlogPosts";
+import { Enquiries } from "./collections/Enquiries";
+import { PageSeo } from "./collections/PageSeo";
 import { SiteSettings } from "./globals/SiteSettings";
 import { HomeImpact } from "./globals/HomeImpact";
 import { AboutPartner } from "./globals/AboutPartner";
 import { Eligibility } from "./globals/Eligibility";
 import { Terms, Privacy } from "./globals/Legal";
 import { ApplySettings } from "./globals/ApplySettings";
+import { SmartphoneLineup } from "./globals/SmartphoneLineup";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -45,6 +49,7 @@ export default buildConfig({
   collections: [
     Users,
     Media,
+    Documents,
     HeroBanners,
     FAQs,
     Services,
@@ -52,12 +57,15 @@ export default buildConfig({
     SmartphoneProducts,
     BlogPosts,
     FinancingPages,
+    Enquiries,
+    PageSeo,
   ],
   globals: [
     SiteSettings,
     HomeImpact,
     AboutPartner,
     Eligibility,
+    SmartphoneLineup,
     Terms,
     Privacy,
     ApplySettings,
@@ -68,9 +76,6 @@ export default buildConfig({
     outputFile: path.resolve(dirname, "payload-types.ts"),
   },
   db: postgresAdapter({
-    // Keep this project's tables in a dedicated schema so they never collide
-    // with anything already in the database's `public` schema.
-    schemaName: "fcc",
     pool: {
       connectionString: process.env.DATABASE_URI || "",
     },
@@ -80,6 +85,7 @@ export default buildConfig({
       enabled: true,
       collections: {
         media: true,
+        documents: true,
       },
       token: process.env.BLOB_READ_WRITE_TOKEN || "",
     }),

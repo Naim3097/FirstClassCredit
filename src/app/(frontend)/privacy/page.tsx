@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import LegalDoc from "@/components/LegalDoc";
 import LegalDocRich from "@/components/LegalDocRich";
 import { getLegalPage } from "@/lib/content";
 import { hasRichText } from "@/lib/richtext";
 
-export const metadata: Metadata = {
-  title: "Privacy Notice | First Class Credit",
-};
 
 export const PRIVACY_INTRO = [
         {
@@ -154,6 +152,16 @@ export const PRIVACY_SECTIONS = [
           ],
         },
 ];
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/privacy",
+    locale: "en",
+    title: "Privacy Notice | First Class Credit",
+    description:
+      "How First Class Credit collects, uses, and protects your personal data under the Malaysian Personal Data Protection Act 2010.",
+  });
+}
 
 export default async function Privacy() {
   const page = await getLegalPage("privacy", "en");

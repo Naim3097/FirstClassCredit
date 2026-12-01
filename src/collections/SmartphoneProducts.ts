@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { revalidateHooks } from "@/lib/revalidate";
 
 /**
  * The phone lineup cards on the Smartphone HP Financing page
@@ -6,6 +7,7 @@ import type { CollectionConfig } from "payload";
  */
 export const SmartphoneProducts: CollectionConfig = {
   slug: "smartphone-products",
+  ...revalidateHooks,
   labels: { singular: "Smartphone Product", plural: "Smartphone Products" },
   access: {
     read: () => true,

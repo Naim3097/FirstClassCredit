@@ -8,6 +8,7 @@ import LoanCalculator from "@/components/LoanCalculator";
 import FAQAccordion, { type FAQItem } from "@/components/FAQAccordion";
 import { mapEligibilityRows } from "@/components/eligibilityData";
 import { localizeHref, type Locale } from "@/lib/locale";
+import { documentUrl } from "@/lib/pds";
 import type { FinancingPage, Media } from "@/payload-types";
 
 function imgUrl(
@@ -41,6 +42,8 @@ export default function FinancingProductPage({
   const products = lineup?.products ?? [];
   const elig = doc.eligibility;
   const calc = doc.calculator;
+  // One uploaded PDS serves both sections; the per-section URLs are fallbacks.
+  const pdsFileUrl = documentUrl(elig?.pdsFile);
   const tenures = (calc?.tenures || "12,24,36")
     .split(",")
     .map((t) => parseInt(t.trim(), 10))
@@ -162,7 +165,7 @@ export default function FinancingProductPage({
           checkLabel={elig.checkLabel || "Check If You Qualify"}
           checkHref={lz(elig.checkHref)}
           pdsLabel={elig.pdsLabel || "View the Product Disclosure Sheet (PDS)"}
-          pdsHref={elig.pdsUrl || "#"}
+          pdsHref={pdsFileUrl || elig.pdsUrl || calc?.pdsUrl || "#"}
           rows={mapEligibilityRows(elig)}
         />
       )}
@@ -196,7 +199,7 @@ export default function FinancingProductPage({
                   defaultAmount={calc.defaultAmount ?? 4000}
                   tenures={tenures.length ? tenures : [12, 24, 36]}
                   defaultTenure={calc.defaultTenure ?? 24}
-                  pdsHref={calc.pdsUrl || "#"}
+                  pdsHref={pdsFileUrl || calc.pdsUrl || elig?.pdsUrl || "#"}
                   locale={locale}
                 />
               </Reveal>

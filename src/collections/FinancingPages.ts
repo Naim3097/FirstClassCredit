@@ -1,4 +1,6 @@
 import type { CollectionConfig } from "payload";
+import { revalidateHooks } from "@/lib/revalidate";
+import { seoField } from "@/fields/seoFields";
 import { ICON_OPTIONS } from "@/fields/iconOptions";
 
 /**
@@ -10,6 +12,7 @@ import { ICON_OPTIONS } from "@/fields/iconOptions";
  */
 export const FinancingPages: CollectionConfig = {
   slug: "financing-pages",
+  ...revalidateHooks,
   labels: { singular: "Financing Page", plural: "Financing Pages" },
   access: { read: () => true },
   admin: {
@@ -171,7 +174,14 @@ export const FinancingPages: CollectionConfig = {
             { name: "checkLabel", type: "text", localized: true, defaultValue: "Check If You Qualify" },
             { name: "checkHref", type: "text", defaultValue: "/apply" },
             { name: "pdsLabel", type: "text", localized: true, defaultValue: "View the Product Disclosure Sheet (PDS)" },
-            { name: "pdsUrl", type: "text" },
+            {
+              name: "pdsFile",
+              type: "upload",
+              relationTo: "documents",
+              label: "PDS file",
+              admin: { description: "This product's PDS, linked from the Eligibility and Loan Calculator sections." },
+            },
+            { name: "pdsUrl", type: "text", admin: { description: "Used if no PDS file is uploaded." } },
             {
               name: "rows",
               type: "array",
@@ -221,7 +231,11 @@ export const FinancingPages: CollectionConfig = {
               defaultValue: "12,24,36",
               admin: { description: "Comma-separated month options, e.g. 12,24,36." },
             },
-            { name: "pdsUrl", type: "text" },
+            {
+              name: "pdsUrl",
+              type: "text",
+              admin: { description: "Used if no PDS file is uploaded under Eligibility & Documents." },
+            },
           ],
         },
       ],
@@ -261,5 +275,8 @@ export const FinancingPages: CollectionConfig = {
         },
       ],
     },
+
+    // ── SEO ─────────────────────────────────────────────────────────
+    seoField,
   ],
 };

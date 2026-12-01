@@ -1,4 +1,5 @@
 import type { GlobalConfig } from "payload";
+import { revalidateGlobalHooks } from "../lib/revalidate";
 
 const legalGlobal = (
   slug: "terms" | "privacy",
@@ -6,6 +7,7 @@ const legalGlobal = (
   defaultTitle: string,
 ): GlobalConfig => ({
   slug,
+  ...revalidateGlobalHooks,
   label,
   access: { read: () => true },
   admin: {

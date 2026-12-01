@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    documents: Document;
     'hero-banners': HeroBanner;
     faqs: Faq;
     services: Service;
@@ -76,6 +77,8 @@ export interface Config {
     'smartphone-products': SmartphoneProduct;
     'blog-posts': BlogPost;
     'financing-pages': FinancingPage;
+    enquiries: Enquiry;
+    'page-seo': PageSeo;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -85,6 +88,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    documents: DocumentsSelect<false> | DocumentsSelect<true>;
     'hero-banners': HeroBannersSelect<false> | HeroBannersSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
@@ -92,6 +96,8 @@ export interface Config {
     'smartphone-products': SmartphoneProductsSelect<false> | SmartphoneProductsSelect<true>;
     'blog-posts': BlogPostsSelect<false> | BlogPostsSelect<true>;
     'financing-pages': FinancingPagesSelect<false> | FinancingPagesSelect<true>;
+    enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
+    'page-seo': PageSeoSelect<false> | PageSeoSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -106,6 +112,7 @@ export interface Config {
     'home-impact': HomeImpact;
     'about-partner': AboutPartner;
     eligibility: Eligibility;
+    'smartphone-lineup': SmartphoneLineup;
     terms: Term;
     privacy: Privacy;
     'apply-settings': ApplySetting;
@@ -115,6 +122,7 @@ export interface Config {
     'home-impact': HomeImpactSelect<false> | HomeImpactSelect<true>;
     'about-partner': AboutPartnerSelect<false> | AboutPartnerSelect<true>;
     eligibility: EligibilitySelect<false> | EligibilitySelect<true>;
+    'smartphone-lineup': SmartphoneLineupSelect<false> | SmartphoneLineupSelect<true>;
     terms: TermsSelect<false> | TermsSelect<true>;
     privacy: PrivacySelect<false> | PrivacySelect<true>;
     'apply-settings': ApplySettingsSelect<false> | ApplySettingsSelect<true>;
@@ -183,6 +191,30 @@ export interface Media {
    * Describes the image for screen readers and SEO.
    */
   alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * PDF files such as Product Disclosure Sheets. To replace a PDS, upload the new file and select it in Site Settings → PDS Links.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface Document {
+  id: number;
+  /**
+   * For finding the file in the admin, e.g. "Motorcycle PDS (Oct 2026)".
+   */
+  title: string;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -412,6 +444,16 @@ export interface BlogPost {
    * Optional call-to-action box shown at the end of the article (with "Calculate Instalment" and "Apply Now" buttons).
    */
   callout?: string | null;
+  seo?: {
+    /**
+     * Overrides the browser tab and search-result headline. Aim for under 60 characters.
+     */
+    title?: string | null;
+    /**
+     * Overrides the grey snippet under the title in search results. Aim for 120–160 characters.
+     */
+    description?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -502,6 +544,13 @@ export interface FinancingPage {
     checkLabel?: string | null;
     checkHref?: string | null;
     pdsLabel?: string | null;
+    /**
+     * This product's PDS, linked from the Eligibility and Loan Calculator sections.
+     */
+    pdsFile?: (number | null) | Document;
+    /**
+     * Used if no PDS file is uploaded.
+     */
     pdsUrl?: string | null;
     rows?:
       | {
@@ -540,6 +589,9 @@ export interface FinancingPage {
      * Comma-separated month options, e.g. 12,24,36.
      */
     tenures?: string | null;
+    /**
+     * Used if no PDS file is uploaded under Eligibility & Documents.
+     */
     pdsUrl?: string | null;
   };
   faq?:
@@ -569,6 +621,72 @@ export interface FinancingPage {
     buttonLabel?: string | null;
     buttonHref?: string | null;
   };
+  seo?: {
+    /**
+     * Overrides the browser tab and search-result headline. Aim for under 60 characters.
+     */
+    title?: string | null;
+    /**
+     * Overrides the grey snippet under the title in search results. Aim for 120–160 characters.
+     */
+    description?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Messages submitted through the Contact Us form.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries".
+ */
+export interface Enquiry {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  enquiryType: 'motorcycle' | 'smartphone' | 'general';
+  message: string;
+  /**
+   * Track which enquiries have been followed up.
+   */
+  status?: ('new' | 'in-progress' | 'closed') | null;
+  /**
+   * Language the form was submitted in.
+   */
+  locale?: ('en' | 'ms') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Meta title and description for each page. Pick the page, then fill in both languages using the locale switcher.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-seo".
+ */
+export interface PageSeo {
+  id: number;
+  /**
+   * The page these tags apply to. Covers both languages — /about and /ms/about share this document.
+   */
+  path:
+    | '/'
+    | '/about'
+    | '/apply'
+    | '/contact'
+    | '/financing-hp'
+    | '/objective-financing'
+    | '/resources'
+    | '/privacy'
+    | '/terms';
+  /**
+   * Browser tab and search-result headline. Aim for under 60 characters; longer titles get truncated by Google.
+   */
+  title?: string | null;
+  /**
+   * The grey snippet under the title in search results. Aim for 120–160 characters.
+   */
+  description?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -605,6 +723,10 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'documents';
+        value: number | Document;
+      } | null)
+    | ({
         relationTo: 'hero-banners';
         value: number | HeroBanner;
       } | null)
@@ -631,6 +753,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'financing-pages';
         value: number | FinancingPage;
+      } | null)
+    | ({
+        relationTo: 'enquiries';
+        value: number | Enquiry;
+      } | null)
+    | ({
+        relationTo: 'page-seo';
+        value: number | PageSeo;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -703,6 +833,24 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents_select".
+ */
+export interface DocumentsSelect<T extends boolean = true> {
+  title?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -802,6 +950,12 @@ export interface BlogPostsSelect<T extends boolean = true> {
   imageUrl?: T;
   body?: T;
   callout?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -865,6 +1019,7 @@ export interface FinancingPagesSelect<T extends boolean = true> {
         checkLabel?: T;
         checkHref?: T;
         pdsLabel?: T;
+        pdsFile?: T;
         pdsUrl?: T;
         rows?:
           | T
@@ -905,6 +1060,38 @@ export interface FinancingPagesSelect<T extends boolean = true> {
         buttonLabel?: T;
         buttonHref?: T;
       };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries_select".
+ */
+export interface EnquiriesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  phone?: T;
+  enquiryType?: T;
+  message?: T;
+  status?: T;
+  locale?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-seo_select".
+ */
+export interface PageSeoSelect<T extends boolean = true> {
+  path?: T;
+  title?: T;
+  description?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -981,10 +1168,22 @@ export interface SiteSetting {
     facebook?: string | null;
     tiktok?: string | null;
   };
+  motorcyclePds?: (number | null) | Document;
+  /**
+   * Used if no file is uploaded above.
+   */
   motorcyclePdsUrl?: string | null;
+  smartphonePds?: (number | null) | Document;
+  /**
+   * Used if no file is uploaded above.
+   */
   smartphonePdsUrl?: string | null;
   /**
-   * The "src" URL from Google Maps → Share → Embed a map. Used for the map on the Contact page.
+   * Off until the Google Business Profile is ready. The address, phone, WhatsApp and hours are always shown either way.
+   */
+  mapEnabled?: boolean | null;
+  /**
+   * The "src" URL from Google Maps → Share → Embed a map. Pasting the whole <iframe> code works too — the src is pulled out of it.
    */
   mapEmbedSrc?: string | null;
   /**
@@ -1240,6 +1439,29 @@ export interface Eligibility {
   createdAt?: string | null;
 }
 /**
+ * Heading and intro above the smartphone lineup cards. Edit the cards themselves under Smartphone Products.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "smartphone-lineup".
+ */
+export interface SmartphoneLineup {
+  id: number;
+  /**
+   * Small gold label above the heading.
+   */
+  eyebrow?: string | null;
+  /**
+   * Line breaks are preserved.
+   */
+  heading: string;
+  /**
+   * Short paragraph under the heading.
+   */
+  intro?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Editable content for the Terms of Service page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1404,8 +1626,11 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         facebook?: T;
         tiktok?: T;
       };
+  motorcyclePds?: T;
   motorcyclePdsUrl?: T;
+  smartphonePds?: T;
   smartphonePdsUrl?: T;
+  mapEnabled?: T;
   mapEmbedSrc?: T;
   mapLink?: T;
   updatedAt?: T;
@@ -1526,6 +1751,18 @@ export interface EligibilitySelect<T extends boolean = true> {
               id?: T;
             };
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "smartphone-lineup_select".
+ */
+export interface SmartphoneLineupSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

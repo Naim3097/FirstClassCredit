@@ -395,7 +395,7 @@ async function seed() {
             text: "Driving Malaysians forward with simple, transparent motorcycle HP financing.",
           },
           stats: [
-            { value: "90%", style: "navy", icon: "clock", label: "Maximum financing margin", note: "*T&C apply" },
+            { value: "100%", style: "navy", icon: "clock", label: "Maximum financing margin", note: "*T&C apply" },
             { value: "60", style: "light", icon: "calendar", label: "Months maximum tenure" },
             { value: "24–48h", style: "light", icon: "bolt", label: "Pre-approval turnaround" },
             { value: "10%", style: "light", icon: "percent", label: "Fixed interest per annum" },
@@ -453,7 +453,7 @@ async function seed() {
           },
           stats: withIds<StatRow>(
             [
-              { value: "90%", style: "navy", icon: "clock", label: "Margin pembiayaan maksimum", note: "*Tertakluk kepada terma & syarat" },
+              { value: "100%", style: "navy", icon: "clock", label: "Margin pembiayaan maksimum", note: "*Tertakluk kepada terma & syarat" },
               { value: "60", style: "light", icon: "calendar", label: "Bulan tempoh maksimum" },
               { value: "24–48j", style: "light", icon: "bolt", label: "Tempoh pra-kelulusan" },
               { value: "10%", style: "light", icon: "percent", label: "Faedah tetap setahun" },

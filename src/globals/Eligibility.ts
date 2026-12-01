@@ -1,4 +1,5 @@
 import type { GlobalConfig, Field } from "payload";
+import { revalidateGlobalHooks } from "../lib/revalidate";
 import { ICON_OPTIONS } from "../fields/iconOptions";
 
 /**
@@ -64,6 +65,7 @@ const productFields: Field[] = [
 
 export const Eligibility: GlobalConfig = {
   slug: "eligibility",
+  ...revalidateGlobalHooks,
   label: "Eligibility & Documents",
   access: {
     read: () => true,

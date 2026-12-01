@@ -1,5 +1,6 @@
-import { getPayload } from "payload";
+import { getPayload, type Payload } from "payload";
 import config from "@payload-config";
+import { SNAPSHOT_AVAILABLE, maybeRecording, snapshotClient } from "@/lib/contentSnapshot";
 
 import type { Locale } from "@/lib/locale";
 import type {
@@ -10,6 +11,7 @@ import type {
   Testimonial,
   HomeImpact,
   SmartphoneProduct,
+  SmartphoneLineup,
   Eligibility,
   AboutPartner,
   BlogPost,
@@ -17,6 +19,7 @@ import type {
   Privacy,
   ApplySetting,
   FinancingPage,
+  PageSeo,
 } from "@/payload-types";
 
 /**
@@ -28,10 +31,15 @@ import type {
  * seeded, and lets it switch over automatically once content exists.
  */
 
-const dbConfigured = () => Boolean(process.env.DATABASE_URI);
+// Without a database (the staging preview), answers come from the recorded
+// content snapshot when one is present — see contentSnapshot.ts.
+const useSnapshot = () => !process.env.DATABASE_URI && SNAPSHOT_AVAILABLE;
+
+const dbConfigured = () => Boolean(process.env.DATABASE_URI) || useSnapshot();
 
 async function client() {
-  return await getPayload({ config });
+  if (useSnapshot()) return snapshotClient() as unknown as Payload;
+  return maybeRecording(await getPayload({ config }));
 }
 
 function warn(scope: string, err: unknown) {
@@ -50,7 +58,8 @@ export async function getSiteSettings(
     return await payload.findGlobal({
       slug: "site-settings",
       locale,
-      depth: 0,
+      // depth 1 populates the PDS uploads (see lib/pds.ts)
+      depth: 1,
     });
   } catch (err) {
     warn("site-settings", err);
@@ -168,6 +177,44 @@ export async function getSmartphoneProducts(
   } catch (err) {
     warn("smartphone-products", err);
     return [];
+  }
+}
+
+export async function getSmartphoneLineup(
+  locale: Locale,
+): Promise<SmartphoneLineup | null> {
+  if (!dbConfigured()) return null;
+  try {
+    const payload = await client();
+    return await payload.findGlobal({
+      slug: "smartphone-lineup",
+      locale,
+      depth: 0,
+    });
+  } catch (err) {
+    warn("smartphone-lineup", err);
+    return null;
+  }
+}
+
+export async function getPageSeo(
+  path: string,
+  locale: Locale,
+): Promise<PageSeo | null> {
+  if (!dbConfigured()) return null;
+  try {
+    const payload = await client();
+    const res = await payload.find({
+      collection: "page-seo",
+      where: { path: { equals: path } },
+      locale,
+      depth: 0,
+      limit: 1,
+    });
+    return res.docs[0] ?? null;
+  } catch (err) {
+    warn(`page-seo:${path}`, err);
+    return null;
   }
 }
 

@@ -20,7 +20,7 @@ The app requires **three** environment variables:
 
 | Variable | What it is | Where to get it |
 | --- | --- | --- |
-| `DATABASE_URI` | Neon Postgres connection string | Neon dashboard → your project → **Connection string** (use the **Pooled** one, and keep `?sslmode=require`) |
+| `DATABASE_URI` | Neon Postgres connection string | Neon dashboard → your project → **Connection string** (use the **Pooled** one, and change `?sslmode=require` to `?sslmode=verify-full`) |
 | `PAYLOAD_SECRET` | A random secret used to sign admin login tokens | Generate one (see step 3) |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob read/write token for image uploads | Vercel → your project → **Storage → Blob** (auto‑added when you create a Blob store) |
 
@@ -34,7 +34,7 @@ The app requires **three** environment variables:
 1. Sign in at https://neon.tech and **create a new project** (choose a region
    close to your users, e.g. Singapore).
 2. Open **Connection Details** and copy the **Pooled connection string**. It
-   looks like `postgresql://USER:PASSWORD@ep-xxxx-pooler.REGION.aws.neon.tech/DBNAME?sslmode=require`.
+   looks like `postgresql://USER:PASSWORD@ep-xxxx-pooler.REGION.aws.neon.tech/DBNAME?sslmode=verify-full`.
 3. Keep this string — it is your `DATABASE_URI`.
 
 > **Schema isolation:** this project stores all of its tables in a dedicated
@@ -86,7 +86,7 @@ npm install
 
 # 2. Create a local .env with the same three variables
 cat > .env <<'EOF'
-DATABASE_URI=postgresql://...pooler...neon.tech/...?sslmode=require
+DATABASE_URI=postgresql://...pooler...neon.tech/...?sslmode=verify-full
 PAYLOAD_SECRET=your-generated-secret
 BLOB_READ_WRITE_TOKEN=vercel_blob_rw_...
 EOF
@@ -152,6 +152,33 @@ Everything the site shows is editable in `/admin`, in English and Bahasa Malaysi
 Every section falls back to sensible built‑in defaults, so the site never breaks
 if a field is left empty.
 
+### Reading Contact Us submissions
+
+Messages sent through the Contact Us form are saved to **Enquiries** in `/admin`,
+newest first, with the sender's name, email, phone, enquiry type, message, and
+which language the form was submitted in. Each one has a **Status** (New /
+In progress / Closed) in the sidebar so the team can track follow‑ups.
+
+Enquiries are only visible to logged‑in admin users — they are not readable
+through the public API. Note that submissions are stored, **not emailed**: no
+email adapter is configured, so nobody is notified automatically. Check the
+Enquiries list, or ask a developer to wire up an email provider.
+
+**Spam protection:** the form allows **3 submissions per minute per IP address**,
+and carries a hidden "honeypot" field that only bots fill in — those submissions
+are silently discarded. Both are enforced in the app
+(`src/app/(frontend)/contact/actions.ts`), where the counter lives in the
+server's memory.
+
+That memory is not shared between server instances, so the limit applies per
+instance rather than globally. It stops ordinary form spam but not a determined
+distributed attack. This matters more on **Cloudflare Workers** than on a
+single long‑lived Node server: Workers run as many short‑lived isolates spread
+across locations, so a given visitor's submissions may not all land on the same
+one. If spam becomes a real problem, move the counter to a shared store —
+Cloudflare KV or Durable Objects, or Upstash Redis — or put a rate‑limit rule
+on `/contact` at the CDN edge.
+
 ### Removing a question from an application form
 
 **Apply Forms** has a tab per product — **Motorcycle Questions** and
@@ -211,8 +238,33 @@ admin top bar. Link to it from the navigation or homepage as needed.
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start the local dev server |
-| `npm run build` / `npm run start` | Production build / serve |
+| `npm run build` / `npm run start` | Production build / serve (Standard Next.js) |
+| `npm run build:cf` | Build Next.js bundle for Cloudflare Workers (`@opennextjs/cloudflare`) |
+| `npm run deploy` | Build and deploy directly to Cloudflare via Wrangler |
+| `npm run preview` | Build and preview locally with Wrangler worker environment |
 | `npm run migrate:create <name>` | Generate a database migration |
 | `npm run migrate` | Apply pending migrations |
 | `npm run seed` | Populate the CMS with starter content |
 | `npm run generate:types` | Regenerate Payload TypeScript types after schema changes |
+
+---
+
+## Deploying to Cloudflare Workers (OpenNext)
+
+This project is configured with `@opennextjs/cloudflare` and `wrangler.json` for Cloudflare Workers deployment.
+
+### Cloudflare Dashboard Build Settings
+When linking your repository in the Cloudflare Dashboard (Workers & Pages):
+
+- **Build command**: `npm run build:cf`
+- **Deploy command**: `npx wrangler deploy` (or left blank if using automated Cloudflare Workers deployment)
+- **Root directory**: `/`
+
+### Environment Variables
+Configure the following Environment Variables in Cloudflare (**Settings → Variables and Secrets**):
+1. `DATABASE_URI` (Neon pooled connection string with `?sslmode=require`)
+2. `PAYLOAD_SECRET`
+3. `BLOB_READ_WRITE_TOKEN`
+
+> **Note on Windows local builds:** `@opennextjs/cloudflare` bundling uses symbolic links during output tracing. On Linux (Cloudflare CI platform), this works out-of-the-box. On Windows machines, enable **Developer Mode** in Windows Settings if you want to run `npm run build:cf` locally.
+

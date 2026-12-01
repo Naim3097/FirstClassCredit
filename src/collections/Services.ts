@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { revalidateHooks } from "@/lib/revalidate";
 
 /**
  * Products shown in the navbar "Services" dropdown. Add an entry here to make a
@@ -6,6 +7,7 @@ import type { CollectionConfig } from "payload";
  */
 export const Services: CollectionConfig = {
   slug: "services",
+  ...revalidateHooks,
   labels: { singular: "Service", plural: "Services" },
   access: {
     read: () => true,

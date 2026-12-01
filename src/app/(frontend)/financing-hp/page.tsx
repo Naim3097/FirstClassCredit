@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import LoanCalculator from "@/components/LoanCalculator";
 import FAQAccordion from "@/components/FAQAccordion";
@@ -6,6 +8,7 @@ import EligibilitySection from "@/components/EligibilitySection";
 import { mapEligibilityRows } from "@/components/eligibilityData";
 import { faqsToItems } from "@/components/faqItems";
 import { getEligibility, getSiteSettings, getFAQs } from "@/lib/content";
+import { pdsHref } from "@/lib/pds";
 import { Reveal, StaggerChildren } from "@/components/ScrollAnimations";
 import PageBanner from "@/components/PageBanner";
 import ApplySteps from "@/components/ApplySteps";
@@ -83,6 +86,16 @@ const hpFAQ = [
   },
 ];
 
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/financing-hp",
+    locale: "en",
+    title: "Motorcycle HP Financing | First Class Credit",
+    description:
+      "Fast, flexible, and transparent Hire Purchase financing for new and used motorcycles - up to 90% margin and tenures up to 5 years.",
+  });
+}
+
 export default async function FinancingHP() {
   const [elig, settings, faqs] = await Promise.all([
     getEligibility("en"),
@@ -94,6 +107,7 @@ export default async function FinancingHP() {
     ? mapEligibilityRows(eligGroup)
     : FALLBACK_ELIGIBILITY;
   const faqItems = faqs.length > 0 ? faqsToItems(faqs) : hpFAQ;
+  const motorcyclePds = pdsHref(settings, "motorcycle");
 
   return (
     <>
@@ -105,7 +119,7 @@ export default async function FinancingHP() {
             Financing Your<br className="hidden sm:block" /> Next Motorcycle, Simplified
           </>
         }
-        body="Fast, flexible, and transparent Hire Purchase financing for new and used motorcycles — up to 90% margin and tenures up to 5 years, fully governed by the Hire Purchase Act 1967."
+        body="Fast, flexible, and transparent Hire Purchase financing for new and used motorcycles — up to 100% margin and tenures up to 5 years, fully governed by the Hire Purchase Act 1967."
         disclaimer="*T&C apply"
         image="/moped-bike-2.jpg"
         mobileImage="/moped-mobile-view.jpg"
@@ -204,7 +218,7 @@ export default async function FinancingHP() {
         checkLabel="Check If You Qualify"
         checkHref="/apply"
         pdsLabel="View the Product Disclosure Sheet (PDS)"
-        pdsHref={settings?.motorcyclePdsUrl || "/motorcycle-hp-pds.pdf"}
+        pdsHref={motorcyclePds}
         rows={eligRows}
       />
 
@@ -235,7 +249,7 @@ export default async function FinancingHP() {
             </Reveal>
             <Reveal delay={0.1} className="lg:col-span-8">
               <LoanCalculator
-                pdsHref={settings?.motorcyclePdsUrl || "/motorcycle-hp-pds.pdf"}
+                pdsHref={motorcyclePds}
               />
             </Reveal>
           </div>

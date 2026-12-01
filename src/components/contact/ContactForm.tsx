@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { submitEnquiry } from "@/app/(frontend)/contact/actions";
 import type { Locale } from "@/lib/locale";
 
 const LABELS = {
@@ -14,6 +15,7 @@ const LABELS = {
     emailPlaceholder: "you@email.com",
     phone: "Phone Number",
     phonePlaceholder: "e.g. 016-855 8553",
+    phoneHint: "Please enter a valid phone number (digits only).",
     enquiry: "Enquiry Type",
     enquiryPlaceholder: "Choose enquiry type...",
     enquiryMotorcycle: "Apply for Motorcycle HP Financing",
@@ -22,6 +24,12 @@ const LABELS = {
     message: "Message / Special Requests",
     messagePlaceholder: "Anything else we should know?",
     submit: "Send Message",
+    submitting: "Sending...",
+    errorGeneric:
+      "Sorry, we couldn't send your message. Please try again, or call us directly.",
+    errorFields: "Please fill in every field before sending.",
+    errorRateLimit:
+      "You've sent several messages just now. Please wait a minute before trying again.",
   },
   ms: {
     thankYouTitle: "Terima kasih!",
@@ -33,6 +41,7 @@ const LABELS = {
     emailPlaceholder: "anda@email.com",
     phone: "Nombor Telefon",
     phonePlaceholder: "cth. 016-855 8553",
+    phoneHint: "Sila masukkan nombor telefon yang sah (nombor sahaja).",
     enquiry: "Jenis Pertanyaan",
     enquiryPlaceholder: "Pilih jenis pertanyaan...",
     enquiryMotorcycle: "Mohon Pembiayaan Sewa Beli Motosikal",
@@ -41,6 +50,12 @@ const LABELS = {
     message: "Mesej / Permintaan Khas",
     messagePlaceholder: "Ada apa-apa lagi yang perlu kami tahu?",
     submit: "Hantar Mesej",
+    submitting: "Menghantar...",
+    errorGeneric:
+      "Maaf, mesej anda tidak dapat dihantar. Sila cuba lagi, atau hubungi kami terus.",
+    errorFields: "Sila lengkapkan semua ruangan sebelum menghantar.",
+    errorRateLimit:
+      "Anda telah menghantar beberapa mesej sebentar tadi. Sila tunggu seminit sebelum mencuba lagi.",
   },
 } as const;
 
@@ -53,11 +68,54 @@ export default function ContactForm({ locale = "en" }: { locale?: Locale }) {
     enquiry: "",
     message: "",
   });
+  // Honeypot: hidden from people, so anything here means a bot filled it in.
+  const [website, setWebsite] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: FormEvent) => {
+  // Phone is digits only — letters and other characters are dropped as they are
+  // typed. Spaces, dashes and a leading + stay allowed so "016-855 8553" and
+  // "+60 16 855 8553" can still be entered the way people write them.
+  const handlePhoneChange = (value: string) => {
+    setFormData({ ...formData, phone: value.replace(/[^\d+\-\s]/g, "") });
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (pending) return;
+    // Guard against whitespace-only entries, which satisfy `required` natively.
+    const trimmed = {
+      name: formData.name.trim(),
+      phone: formData.phone.trim(),
+      email: formData.email.trim(),
+      enquiry: formData.enquiry,
+      message: formData.message.trim(),
+    };
+    setFormData(trimmed);
+    if (Object.values(trimmed).some((value) => value === "")) {
+      setError(t.errorFields);
+      return;
+    }
+
+    setPending(true);
+    setError(null);
+    try {
+      const result = await submitEnquiry({ ...trimmed, locale, website });
+      if (result.ok) {
+        setSubmitted(true);
+      } else if (result.error === "rate-limit") {
+        setError(t.errorRateLimit);
+      } else {
+        // The field-level messages are already handled by the inputs; anything
+        // reaching here means the server rejected it, so keep the copy generic.
+        setError(result.error === "missing" ? t.errorFields : t.errorGeneric);
+      }
+    } catch {
+      setError(t.errorGeneric);
+    } finally {
+      setPending(false);
+    }
   };
 
   if (submitted) {
@@ -75,6 +133,25 @@ export default function ContactForm({ locale = "en" }: { locale?: Locale }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      {/*
+        Honeypot. Positioned off-screen rather than `display:none`, since some
+        bots skip hidden inputs but will happily fill a visible-to-the-DOM one.
+        Hidden from assistive tech and taken out of the tab order so nobody
+        using a keyboard or screen reader can land on it by accident.
+      */}
+      <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+        <label htmlFor="website">Leave this field empty</label>
+        <input
+          id="website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+      </div>
+
       {/* Row 1: Name | Email */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
@@ -98,6 +175,7 @@ export default function ContactForm({ locale = "en" }: { locale?: Locale }) {
           <input
             id="email"
             type="email"
+            required
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             className="w-full px-4 py-3 text-[15px] bg-white border border-[#e0e0e0] rounded-lg outline-none focus:border-[#2C76BB] transition-colors"
@@ -116,8 +194,12 @@ export default function ContactForm({ locale = "en" }: { locale?: Locale }) {
             id="phone"
             type="tel"
             required
+            inputMode="numeric"
+            minLength={7}
+            pattern="[\d+\-\s]*\d[\d+\-\s]*"
+            title={t.phoneHint}
             value={formData.phone}
-            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+            onChange={(e) => handlePhoneChange(e.target.value)}
             className="w-full px-4 py-3 text-[15px] bg-white border border-[#e0e0e0] rounded-lg outline-none focus:border-[#2C76BB] transition-colors"
             placeholder={t.phonePlaceholder}
           />
@@ -128,6 +210,7 @@ export default function ContactForm({ locale = "en" }: { locale?: Locale }) {
           </label>
           <select
             id="enquiry"
+            required
             value={formData.enquiry}
             onChange={(e) => setFormData({ ...formData, enquiry: e.target.value })}
             className="w-full px-4 py-3 text-[15px] bg-white border border-[#e0e0e0] rounded-lg outline-none focus:border-[#2C76BB] transition-colors text-[var(--text-secondary)] appearance-none"
@@ -156,11 +239,18 @@ export default function ContactForm({ locale = "en" }: { locale?: Locale }) {
         />
       </div>
 
+      {error && (
+        <p role="alert" className="text-[14px] text-[#EE4720]">
+          {error}
+        </p>
+      )}
+
       <button
         type="submit"
-        className="inline-flex items-center gap-3 px-7 py-3.5 bg-[#EE4720] text-white text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33]"
+        disabled={pending}
+        className="inline-flex items-center gap-3 px-7 py-3.5 bg-[#EE4720] text-white text-[15px] font-semibold rounded-lg transition-all duration-300 hover:bg-[#F18F33] disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        {t.submit}
+        {pending ? t.submitting : t.submit}
       </button>
     </form>
   );

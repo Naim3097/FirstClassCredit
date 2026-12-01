@@ -4,9 +4,17 @@ import Link from "next/link";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { blogPosts, getPostBySlug, type BlogBlock } from "../posts";
 import { getBlogPostBySlug, getBlogPosts } from "@/lib/content";
+import { buildDocMetadata } from "@/lib/seo";
 
-export function generateStaticParams() {
-  return blogPosts.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  // Prerender CMS articles as well as the built-in ones, so a post created in
+  // the admin panel gets a static page instead of only rendering on demand.
+  const cms = await getBlogPosts("en");
+  const slugs = new Set([
+    ...cms.map((p) => p.slug),
+    ...blogPosts.map((p) => p.slug),
+  ]);
+  return [...slugs].filter(Boolean).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -18,10 +26,14 @@ export async function generateMetadata({
   const cms = await getBlogPostBySlug("en", slug);
   const post = cms ?? getPostBySlug(slug);
   if (!post) return { title: "Article not found" };
-  return {
+  // Only CMS articles carry an SEO override; the built-in posts have no group.
+  return buildDocMetadata({
+    path: `/resources/blog/${slug}`,
+    locale: "en",
+    seo: cms?.seo,
     title: `${post.title} — First Class Credit`,
     description: post.excerpt,
-  };
+  });
 }
 
 function renderBlock(block: BlogBlock, i: number) {

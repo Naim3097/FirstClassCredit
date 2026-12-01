@@ -1,7 +1,9 @@
 import type { CollectionConfig } from "payload";
+import { revalidateHooks } from "@/lib/revalidate";
 
 export const HeroBanners: CollectionConfig = {
   slug: "hero-banners",
+  ...revalidateHooks,
   labels: {
     singular: "Hero Banner",
     plural: "Hero Banners",

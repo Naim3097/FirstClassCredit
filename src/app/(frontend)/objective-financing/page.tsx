@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
+import { pdsHref } from "@/lib/pds";
 import Link from "next/link";
 import LoanCalculator from "@/components/LoanCalculator";
 import FAQAccordion from "@/components/FAQAccordion";
@@ -8,13 +11,14 @@ import {
   getEligibility,
   getSiteSettings,
   getSmartphoneProducts,
+  getSmartphoneLineup,
   getFAQs,
 } from "@/lib/content";
 import { smartphoneFAQ } from "@/data/smartphoneFAQ";
 import { Reveal, StaggerChildren } from "@/components/ScrollAnimations";
+import { LineupGrid } from "@/components/LineupGrid";
 import PageBanner from "@/components/PageBanner";
 import ApplySteps from "@/components/ApplySteps";
-import ProductLineupGrid from "@/components/ProductLineupGrid";
 
 const APPLY_HREF = "/apply?type=smartphone";
 
@@ -45,11 +49,22 @@ const FALLBACK_ELIGIBILITY = [
   },
 ];
 
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/objective-financing",
+    locale: "en",
+    title: "Smartphone HP Financing | First Class Credit",
+    description:
+      "The smart way to upgrade your phone. Fast, transparent hire purchase financing for the latest flagship devices, with flexible monthly payments.",
+  });
+}
+
 export default async function SmartphoneFinancing() {
-  const [elig, settings, products, faqs] = await Promise.all([
+  const [elig, settings, products, lineupCopy, faqs] = await Promise.all([
     getEligibility("en"),
     getSiteSettings("en"),
     getSmartphoneProducts("en"),
+    getSmartphoneLineup("en"),
     getFAQs("en", "smartphone-page"),
   ]);
   const faqItems = faqs.length > 0 ? faqsToItems(faqs) : smartphoneFAQ;
@@ -57,7 +72,7 @@ export default async function SmartphoneFinancing() {
   const eligRows = eligGroup?.rows?.length
     ? mapEligibilityRows(eligGroup)
     : FALLBACK_ELIGIBILITY;
-  const smartphonePds = settings?.smartphonePdsUrl || "/smartphone-hp-pds.pdf";
+  const smartphonePds = pdsHref(settings, "smartphone");
   const lineup =
     products.length > 0
       ? products.map((p) => ({
@@ -173,20 +188,13 @@ export default async function SmartphoneFinancing() {
           style={{ background: "radial-gradient(ellipse at 80% 0%, rgba(71,167,221,0.25) 0%, transparent 60%)" }}
         />
         <div className="relative max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
-          <Reveal className="text-center mb-10 md:mb-14 max-w-[640px] mx-auto">
-            <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-[2.5px] text-[#FCDB81] mb-3 md:mb-4">
-              The Lineup
-            </p>
-            <h2 className="text-[26px] md:text-[34px] lg:text-[40px] font-bold text-white leading-[1.1] tracking-tight mb-4">
-              The Complete iPhone 17 Lineup, Ready for You
-            </h2>
-            <p className="text-[14px] md:text-[15px] text-white/65 leading-relaxed">
-              Choose your perfect model. Apply today and upgrade to Apple&apos;s
-              most advanced iPhones yet.
-            </p>
-          </Reveal>
-
-          <ProductLineupGrid items={lineup} applyLabel="Apply Now" />
+          <LineupGrid
+            items={lineup}
+            ctaLabel="Apply Now"
+            eyebrow={lineupCopy?.eyebrow || "The Lineup"}
+            heading={lineupCopy?.heading || "The Complete iPhone 17 Lineup, Ready for You"}
+            intro={lineupCopy?.intro || "Choose your perfect model. Apply today and upgrade to Apple's most advanced iPhones yet."}
+          />
         </div>
       </section>
 

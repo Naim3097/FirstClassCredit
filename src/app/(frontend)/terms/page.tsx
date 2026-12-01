@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import LegalDoc from "@/components/LegalDoc";
 import LegalDocRich from "@/components/LegalDocRich";
 import { getLegalPage } from "@/lib/content";
 import { hasRichText } from "@/lib/richtext";
 
-export const metadata: Metadata = {
-  title: "Terms of Service | First Class Credit",
-};
 
 export const TERMS_SECTIONS = [
         {
@@ -118,6 +116,16 @@ export const TERMS_SECTIONS = [
           ],
         },
 ];
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/terms",
+    locale: "en",
+    title: "Terms of Service | First Class Credit",
+    description:
+      "The terms governing your use of the First Class Credit website and financing services.",
+  });
+}
 
 export default async function Terms() {
   const page = await getLegalPage("terms", "en");

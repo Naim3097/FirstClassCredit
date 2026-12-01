@@ -15,6 +15,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  serverExternalPackages: [
+    'pg',
+    'pg-cloudflare',
+    'drizzle-kit',
+    'drizzle-kit-e722632bd56cd1a1',
+    'drizzle-kit-e722632bd56cd1a1/api'
+  ],
 };
 
 export default withPayload(nextConfig);

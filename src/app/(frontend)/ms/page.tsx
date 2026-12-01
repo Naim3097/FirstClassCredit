@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import FAQTabs from "@/components/FAQTabs";
 import ImpactShowcase from "@/components/ImpactShowcase";
@@ -70,6 +72,16 @@ const FALLBACK_SLIDES: HeroSlide[] = [
     howLabel: "Cara Ia Berfungsi",
   },
 ];
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/",
+    locale: "ms",
+    title: "First Class Credit | Pembiayaan Sewa Beli Motosikal di Malaysia",
+    description:
+      "Pembiayaan Hire Purchase motosikal berlesen di Kuching. Margin sehingga 90%, tempoh sehingga 60 bulan, kadar tetap tanpa kejutan.",
+  });
+}
 
 export default async function HomeMs() {
   const [banners, impactGlobal, testimonials, faqMoto, faqPhone] =

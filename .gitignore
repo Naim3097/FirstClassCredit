@@ -44,3 +44,9 @@ next-env.d.ts
 .claude/
 .vscode/
 .idea/
+
+# open-next / cloudflare
+.open-next/
+.wrangler/
+cloudflare-env.d.ts
+

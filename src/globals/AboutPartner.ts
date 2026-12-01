@@ -1,10 +1,12 @@
 import type { GlobalConfig } from "payload";
+import { revalidateGlobalHooks } from "../lib/revalidate";
 
 /**
  * The "Powered by JomKaki Motor" partner section on the About page.
  */
 export const AboutPartner: GlobalConfig = {
   slug: "about-partner",
+  ...revalidateGlobalHooks,
   label: "About — Partner Section",
   access: {
     read: () => true,

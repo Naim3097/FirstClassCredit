@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import FAQTabs from "@/components/FAQTabs";
 import RepresentativeExample from "@/components/RepresentativeExample";
@@ -122,6 +124,16 @@ const homeFAQ = [
     ),
   },
 ];
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/",
+    locale: "en",
+    title: "First Class Credit | Motorcycle Hire Purchase Financing in Malaysia",
+    description:
+      "Licensed motorcycle Hire Purchase financing in Kuching. Up to 90% margin, tenures up to 60 months, fixed rates with no surprises.",
+  });
+}
 
 export default async function Home() {
   const [banners, impactGlobal, testimonials, faqMoto, faqPhone] =

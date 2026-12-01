@@ -1,7 +1,9 @@
 import type { CollectionConfig } from "payload";
+import { revalidateHooks } from "@/lib/revalidate";
 
 export const Media: CollectionConfig = {
   slug: "media",
+  ...revalidateHooks,
   access: {
     read: () => true,
   },

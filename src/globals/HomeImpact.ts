@@ -1,4 +1,5 @@
 import type { GlobalConfig, Field } from "payload";
+import { revalidateGlobalHooks } from "../lib/revalidate";
 import { ICON_OPTIONS } from "../fields/iconOptions";
 
 const statsField: Field = {
@@ -112,6 +113,7 @@ const serviceFields: Field[] = [
 
 export const HomeImpact: GlobalConfig = {
   slug: "home-impact",
+  ...revalidateGlobalHooks,
   label: "Homepage — Our Impact",
   access: {
     read: () => true,

@@ -1,6 +1,11 @@
 import Image from "next/image";
 import { HeroReveal } from "@/components/ScrollAnimations";
-import { BANNER_MIN_H, PHONE_HERO_MEDIA } from "@/components/bannerSizing";
+import {
+  BANNER_MIN_H,
+  PHONE_ART_POSITION,
+  PHONE_HERO_ART,
+  PHONE_HERO_MEDIA,
+} from "@/components/bannerSizing";
 
 /** Navy fade over a photo, so white copy on the left stays legible. */
 const PHOTO_FADE =
@@ -95,10 +100,15 @@ export default function PageBanner({
   optimize?: boolean;
 }) {
   const bg = artwork ? "#253A7D" : "#0d2461";
-  // Artwork: the wide art crops well to 16:9 (visual on the right); the
-  // portrait version is kept for the tablet split.
-  const phoneSrc = artwork ? image : mobileImage || image;
-  const phonePosition = artwork ? "right center" : mobilePosition;
+  // Phones: the client's portrait mobile artwork when there is one (a 4:3
+  // picture cropped to the subject); otherwise the wide image as a 16:9 strip.
+  const phoneArt = Boolean(artwork && mobileImage);
+  const phoneSrc = mobileImage || image;
+  const phonePosition = phoneArt
+    ? PHONE_ART_POSITION
+    : artwork
+      ? "right center"
+      : mobilePosition;
 
   return (
     <section
@@ -175,9 +185,9 @@ export default function PageBanner({
         </HeroReveal>
       </div>
 
-      {/* Phones: the picture follows the copy as a 16:9 strip */}
+      {/* Phones: the picture follows the copy */}
       {phoneSrc && (
-        <div className={`relative ${PHONE_HERO_MEDIA}`} aria-hidden>
+        <div className={`relative ${phoneArt ? PHONE_HERO_ART : PHONE_HERO_MEDIA}`} aria-hidden>
           <Layer src={phoneSrc} optimize={optimize} className="" position={phonePosition} />
           <div
             className="absolute inset-0"

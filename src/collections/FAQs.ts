@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { revalidateHooks } from "@/lib/revalidate";
 
 /**
  * Every place a FAQ list appears on the site. The homepage shows two tabs
@@ -16,6 +17,7 @@ export const FAQ_CATEGORIES = [
 
 export const FAQs: CollectionConfig = {
   slug: "faqs",
+  ...revalidateHooks,
   labels: { singular: "FAQ", plural: "FAQs" },
   access: {
     read: () => true,

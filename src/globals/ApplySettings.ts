@@ -1,5 +1,6 @@
 import type { Field, GlobalConfig } from "payload";
 import { DEFAULT_DEVICE_MODELS } from "../fields/deviceModels";
+import { revalidateGlobalHooks } from "../lib/revalidate";
 
 /**
  * Controls which financing application forms are available, their labels, and
@@ -80,6 +81,7 @@ const sharedSteps = (): Field[] => [
 
 export const ApplySettings: GlobalConfig = {
   slug: "apply-settings",
+  ...revalidateGlobalHooks,
   label: "Apply Forms",
   access: { read: () => true },
   admin: {

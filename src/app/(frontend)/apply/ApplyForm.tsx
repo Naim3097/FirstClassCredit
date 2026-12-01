@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import type { ApplyConfig } from "@/lib/applyConfig";
+import type { PdsProduct } from "@/lib/pds";
 
 export type { ApplyConfig };
 
@@ -62,7 +63,13 @@ const initialForm = {
   pdpa: false,
 };
 
-export default function ApplyForm({ config }: { config: ApplyConfig }) {
+export default function ApplyForm({
+  config,
+  pdsHrefs,
+}: {
+  config: ApplyConfig;
+  pdsHrefs: Record<PdsProduct, string>;
+}) {
   // Financing types the CMS has enabled, in display order.
   const financingOptions = [
     config.motorcycleEnabled && { value: "motorcycle", label: config.motorcycleLabel },
@@ -152,8 +159,8 @@ export default function ApplyForm({ config }: { config: ApplyConfig }) {
 
   const pdsHref =
     financingType === "motorcycle"
-      ? "/motorcycle-hp-pds.pdf"
-      : "/smartphone-hp-pds.pdf";
+      ? pdsHrefs.motorcycle
+      : pdsHrefs.smartphone;
 
   const inputClass =
     "w-full py-3.5 px-0 border-0 border-b-2 border-[#e8e8e0] bg-transparent text-base focus:border-[#2C76BB] focus:outline-none transition-colors placeholder:text-[#888]";

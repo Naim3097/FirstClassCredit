@@ -237,16 +237,16 @@ export default function Footer({
             </p>
             <div className="flex flex-wrap gap-x-4 gap-y-1.5">
               <Link
-                href="/terms"
+                href={lh("/terms")}
                 className="text-[13px] hover:text-white transition-colors"
               >
-                Terms of Service
+                {locale === "ms" ? "Terma Perkhidmatan" : "Terms of Service"}
               </Link>
               <Link
-                href="/privacy"
+                href={lh("/privacy")}
                 className="text-[13px] hover:text-white transition-colors"
               >
-                Privacy Notice
+                {locale === "ms" ? "Notis Privasi" : "Privacy Notice"}
               </Link>
             </div>
           </div>

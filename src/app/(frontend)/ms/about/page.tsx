@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { RichText } from "@payloadcms/richtext-lexical/react";
@@ -9,6 +11,16 @@ import {
   PHONE_HERO_MEDIA,
 } from "@/components/bannerSizing";
 import { getAboutPartner } from "@/lib/content";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/about",
+    locale: "ms",
+    title: "Tentang Kami | First Class Credit",
+    description:
+      "Rakan yang anda percayai dalam perkhidmatan pembiayaan. Kami bantu rakyat Malaysia mencapai impian mereka dengan pembiayaan Sewa Beli yang fleksibel dan telus.",
+  });
+}
 
 export default async function AboutMs() {
   const partner = await getAboutPartner("ms");

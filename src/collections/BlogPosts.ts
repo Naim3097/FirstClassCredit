@@ -1,4 +1,6 @@
 import type { CollectionConfig } from "payload";
+import { seoField } from "@/fields/seoFields";
+import { revalidateHooks } from "@/lib/revalidate";
 
 /**
  * Resources → blog articles. Rendered both in the article list and as a
@@ -6,6 +8,7 @@ import type { CollectionConfig } from "payload";
  */
 export const BlogPosts: CollectionConfig = {
   slug: "blog-posts",
+  ...revalidateHooks,
   labels: { singular: "Blog Post", plural: "Blog Posts" },
   access: {
     read: () => true,
@@ -97,5 +100,6 @@ export const BlogPosts: CollectionConfig = {
           'Optional call-to-action box shown at the end of the article (with "Calculate Instalment" and "Apply Now" buttons).',
       },
     },
+    seoField,
   ],
 };

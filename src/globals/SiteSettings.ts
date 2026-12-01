@@ -1,7 +1,9 @@
 import type { GlobalConfig } from "payload";
+import { revalidateGlobalHooks } from "../lib/revalidate";
 
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
+  ...revalidateGlobalHooks,
   label: "Site Settings",
   access: {
     read: () => true,
@@ -92,14 +94,29 @@ export const SiteSettings: GlobalConfig = {
         {
           label: "PDS Links",
           description:
-            "Product Disclosure Sheet links. Editable per product and per language (use the language switch).",
+            "Product Disclosure Sheets, linked everywhere the site offers the PDS. Upload a new PDF to replace one. Set per language with the language switch; Bahasa Malaysia uses the English file if left empty.",
           fields: [
+            {
+              name: "motorcyclePds",
+              type: "upload",
+              relationTo: "documents",
+              localized: true,
+              label: "Motorcycle PDS file",
+            },
             {
               name: "motorcyclePdsUrl",
               type: "text",
               localized: true,
               defaultValue: "/motorcycle-hp-pds.pdf",
               label: "Motorcycle PDS URL",
+              admin: { description: "Used if no file is uploaded above." },
+            },
+            {
+              name: "smartphonePds",
+              type: "upload",
+              relationTo: "documents",
+              localized: true,
+              label: "Smartphone PDS file",
             },
             {
               name: "smartphonePdsUrl",
@@ -107,6 +124,7 @@ export const SiteSettings: GlobalConfig = {
               localized: true,
               defaultValue: "/smartphone-hp-pds.pdf",
               label: "Smartphone PDS URL",
+              admin: { description: "Used if no file is uploaded above." },
             },
           ],
         },
@@ -114,12 +132,23 @@ export const SiteSettings: GlobalConfig = {
           label: "Map",
           fields: [
             {
+              name: "mapEnabled",
+              type: "checkbox",
+              label: "Show the map on the Contact page",
+              defaultValue: false,
+              admin: {
+                description:
+                  "Off until the Google Business Profile is ready. The address, phone, WhatsApp and hours are always shown either way.",
+              },
+            },
+            {
               name: "mapEmbedSrc",
               type: "textarea",
               label: "Google Maps embed src",
               admin: {
                 description:
-                  'The "src" URL from Google Maps → Share → Embed a map. Used for the map on the Contact page.',
+                  'The "src" URL from Google Maps → Share → Embed a map. Pasting the whole <iframe> code works too — the src is pulled out of it.',
+                condition: (_, siblingData) => Boolean(siblingData?.mapEnabled),
               },
             },
             {

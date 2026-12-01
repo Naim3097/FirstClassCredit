@@ -1,12 +1,25 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/ScrollAnimations";
 import PageBanner from "@/components/PageBanner";
 import ContactForm from "@/components/contact/ContactForm";
 import { getSiteSettings } from "@/lib/content";
+import { mapEmbedUrl } from "@/lib/mapEmbed";
 
 const FALLBACK_MAP =
   "https://www.google.com/maps?q=Lot+538+Section+6+KTLD+Jalan+Satok+93400+Kuching+Sarawak&output=embed";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/contact",
+    locale: "en",
+    title: "Contact Us | First Class Credit",
+    description:
+      "Curious about our financing options or need a hand with your application? Reach out to the First Class Credit team today.",
+  });
+}
 
 export default async function Contact() {
   const settings = await getSiteSettings("en");
@@ -22,7 +35,15 @@ export default async function Contact() {
   const waDisplay = settings?.whatsappDisplay || "+60 16-932 8901";
   const hoursDays = settings?.operatingHours?.days || "Mon – Fri";
   const hoursTime = settings?.operatingHours?.time || "8:30 AM – 5:30 PM";
-  const mapSrc = settings?.mapEmbedSrc || FALLBACK_MAP;
+  const mapSrc = mapEmbedUrl(settings?.mapEmbedSrc) || FALLBACK_MAP;
+
+  // Toggled from Site Settings → Map. With the map off the details stretch
+  // across the full width instead of leaving an empty column beside them.
+  const showMap = Boolean(settings?.mapEnabled);
+  const infoSpan = showMap ? "lg:col-span-2" : "lg:col-span-5";
+  const detailsLayout = showMap
+    ? "space-y-8"
+    : "grid gap-8 sm:grid-cols-2 lg:grid-cols-4";
 
   return (
     <>
@@ -89,14 +110,14 @@ export default async function Contact() {
         <div className="max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16">
             {/* Info */}
-            <div className="lg:col-span-2">
+            <div className={infoSpan}>
               <Reveal>
                 <p className="text-[15px] text-white/70 leading-relaxed mb-10">
                   Whether you are curious about our financing options or need a
                   hand with your application, we are always here to help. Reach
                   out to us today!
                 </p>
-                <div className="space-y-8">
+                <div className={detailsLayout}>
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[2px] text-white/50 mb-2">Address</p>
                     <p className="text-[15px] text-white/80 leading-relaxed">
@@ -135,20 +156,22 @@ export default async function Contact() {
             </div>
 
             {/* Map */}
-            <Reveal delay={0.1} className="lg:col-span-3">
-              <div className="rounded-xl overflow-hidden h-full min-h-[320px]">
-                <iframe
-                  src={mapSrc}
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0, minHeight: "320px" }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title="First Class Credit — Kuching"
-                />
-              </div>
-            </Reveal>
+            {showMap && (
+              <Reveal delay={0.1} className="lg:col-span-3">
+                <div className="rounded-xl overflow-hidden h-full min-h-[320px]">
+                  <iframe
+                    src={mapSrc}
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0, minHeight: "320px" }}
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    title="First Class Credit — Kuching"
+                  />
+                </div>
+              </Reveal>
+            )}
           </div>
 
           {/* Quick-apply nudge */}

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { HeroReveal } from "@/components/ScrollAnimations";
 import {
   BANNER_MIN_H,
+  PHONE_ART_POSITION,
+  PHONE_HERO_ART,
   PHONE_HERO_COPY_PAD,
   PHONE_HERO_MEDIA,
 } from "@/components/bannerSizing";
@@ -216,15 +218,23 @@ export default function HomeHero({ slides }: { slides: HeroSlide[] }) {
         </div>
       </div>
 
-      {/* Phones: the artwork follows the copy as a 16:9 strip */}
-      <div className={`relative ${PHONE_HERO_MEDIA}`} aria-hidden>
+      {/* Phones: the artwork follows the copy — the client's portrait mobile
+          artwork cropped to the subject when a slide has one (R3, slide 8),
+          otherwise the wide artwork as a 16:9 strip. */}
+      <div
+        className={`relative ${slides.some((s) => s.bgMobile) ? PHONE_HERO_ART : PHONE_HERO_MEDIA}`}
+        aria-hidden
+      >
         {slides.map((s, i) => (
           <div
             key={s.key}
             className={`absolute inset-0 bg-cover transition-opacity duration-1000 ease-out ${
               active === i ? "opacity-100" : "opacity-0"
             }`}
-            style={{ backgroundImage: `url('${s.bg}')`, backgroundPosition: "right center" }}
+            style={{
+              backgroundImage: `url('${s.bgMobile || s.bg}')`,
+              backgroundPosition: s.bgMobile ? PHONE_ART_POSITION : "right center",
+            }}
           />
         ))}
         <div

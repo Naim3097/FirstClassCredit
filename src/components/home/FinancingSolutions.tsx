@@ -104,13 +104,10 @@ function CardIcon({ kind }: { kind: Card["key"] }) {
 /**
  * Homepage "Our Hire Purchase Financing Solutions".
  *
- * Phones & tablets: the header stacked above white image cards (one per row
- * on phones, two side by side on tablets).
- *
- * Desktop (lg+): a centred header — like "Why Finance With Us?" further down
- * the page — over two equal product showcases: a large rounded photo with a
- * white panel lifted over its lower edge, echoing the floating card in the
- * "Our Impact" section.
+ * Two product cards — the photo stacked neatly on top of a white box of the
+ * same width (client comments R3, slide 3). One per row on phones, side by
+ * side from tablets; on desktop the header is centred, like "Why Finance With
+ * Us?" further down the page.
  */
 export default function FinancingSolutions({ locale = "en" }: { locale?: Locale }) {
   const t = COPY[locale];
@@ -139,9 +136,9 @@ export default function FinancingSolutions({ locale = "en" }: { locale?: Locale 
               <Reveal
                 key={card.key}
                 delay={0.08 * (i + 1)}
-                className="group bg-white rounded-2xl overflow-hidden flex flex-col shadow-[0_24px_60px_-30px_rgba(0,0,0,0.55)] lg:bg-transparent lg:shadow-none lg:overflow-visible"
+                className="group bg-white rounded-2xl overflow-hidden flex flex-col shadow-[0_24px_60px_-30px_rgba(0,0,0,0.55)] transition-transform duration-300 lg:hover:-translate-y-1"
               >
-                <div className="relative aspect-[16/10] md:aspect-[16/9] overflow-hidden bg-[#f4f6fb] lg:rounded-2xl lg:shadow-[0_30px_60px_-28px_rgba(0,0,0,0.65)]">
+                <div className="relative aspect-[16/10] md:aspect-[16/9] overflow-hidden bg-[#f4f6fb]">
                   <Image
                     src={card.image}
                     alt={card.imageAlt}
@@ -149,21 +146,16 @@ export default function FinancingSolutions({ locale = "en" }: { locale?: Locale 
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 568px"
                     className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
                   />
-                  {/* Desktop: deepen the lower edge so the lifted panel reads */}
-                  <div
-                    className="absolute inset-x-0 bottom-0 h-2/5 hidden lg:block bg-gradient-to-t from-[#0d2461]/45 to-transparent"
-                    aria-hidden
-                  />
                 </div>
-                <div className="p-6 md:p-7 flex flex-col flex-1 lg:relative lg:z-10 lg:-mt-20 lg:mx-5 xl:mx-6 lg:p-7 xl:p-8 lg:bg-white lg:rounded-2xl lg:shadow-[0_24px_50px_-22px_rgba(13,36,97,0.55)] lg:transition-transform lg:duration-300 lg:group-hover:-translate-y-1">
-                  <div className="flex items-center gap-3.5 mb-3.5">
+                <div className="p-6 md:p-7 lg:p-8 flex flex-col flex-1">
+                  <div className="flex items-center gap-3.5 lg:gap-4 mb-3.5 lg:mb-4">
                     <div
                       className={`w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-[#F4F6FB] border border-[#e2e6ef] lg:border-transparent flex items-center justify-center flex-shrink-0 ${theme.icon} ${theme.chip}`}
                     >
                       <CardIcon kind={card.key} />
                     </div>
                     {/* "!" beats the global h3 size in globals.css */}
-                    <h3 className={`text-[18px]! md:text-[19px]! lg:text-[20px]! font-bold! leading-snug! ${theme.title}`}>
+                    <h3 className={`text-[18px]! md:text-[19px]! lg:text-[22px]! font-bold! leading-snug! ${theme.title}`}>
                       {card.title}
                     </h3>
                   </div>

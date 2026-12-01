@@ -9,7 +9,7 @@ export const Users: CollectionConfig = {
   },
   access: {
     // Only logged-in admins manage content; adjust as roles are introduced.
-    read: () => true,
+    read: ({ req }) => Boolean(req.user),
   },
   fields: [
     {

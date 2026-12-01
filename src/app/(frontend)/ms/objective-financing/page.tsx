@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
+import { pdsHref } from "@/lib/pds";
 import Link from "next/link";
 import LoanCalculator from "@/components/LoanCalculator";
 import FAQAccordion from "@/components/FAQAccordion";
@@ -8,13 +11,14 @@ import {
   getEligibility,
   getSiteSettings,
   getSmartphoneProducts,
+  getSmartphoneLineup,
   getFAQs,
 } from "@/lib/content";
 import { smartphoneFAQms } from "@/data/smartphoneFAQ.bm";
 import { Reveal, StaggerChildren } from "@/components/ScrollAnimations";
+import { LineupGrid } from "@/components/LineupGrid";
 import PageBanner from "@/components/PageBanner";
 import ApplySteps from "@/components/ApplySteps";
-import ProductLineupGrid from "@/components/ProductLineupGrid";
 
 const APPLY_HREF = "/ms/apply?type=smartphone";
 
@@ -45,11 +49,22 @@ const FALLBACK_ELIGIBILITY = [
   },
 ];
 
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/objective-financing",
+    locale: "ms",
+    title: "Pembiayaan Sewa Beli Telefon Pintar | First Class Credit",
+    description:
+      "Cara bijak untuk menaik taraf telefon anda. Pembiayaan yang pantas dan telus untuk peranti flagship terkini, dengan bayaran bulanan yang fleksibel.",
+  });
+}
+
 export default async function SmartphoneFinancingMs() {
-  const [elig, settings, products, faqs] = await Promise.all([
+  const [elig, settings, products, lineupCopy, faqs] = await Promise.all([
     getEligibility("ms"),
     getSiteSettings("ms"),
     getSmartphoneProducts("ms"),
+    getSmartphoneLineup("ms"),
     getFAQs("ms", "smartphone-page"),
   ]);
   const faqItems = faqs.length > 0 ? faqsToItems(faqs) : smartphoneFAQms;
@@ -57,7 +72,7 @@ export default async function SmartphoneFinancingMs() {
   const eligRows = eligGroup?.rows?.length
     ? mapEligibilityRows(eligGroup)
     : FALLBACK_ELIGIBILITY;
-  const smartphonePds = settings?.smartphonePdsUrl || "/smartphone-hp-pds.pdf";
+  const smartphonePds = pdsHref(settings, "smartphone");
   const lineup =
     products.length > 0
       ? products.map((p) => ({
@@ -174,20 +189,13 @@ export default async function SmartphoneFinancingMs() {
           style={{ background: "radial-gradient(ellipse at 80% 0%, rgba(71,167,221,0.25) 0%, transparent 60%)" }}
         />
         <div className="relative max-w-[1200px] mx-auto px-5 md:px-10 lg:px-16">
-          <Reveal className="text-center mb-10 md:mb-14 max-w-[640px] mx-auto">
-            <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-[2.5px] text-[#FCDB81] mb-3 md:mb-4">
-              Barisan Produk
-            </p>
-            <h2 className="text-[26px] md:text-[34px] lg:text-[40px] font-bold text-white leading-[1.1] tracking-tight mb-4">
-              iPhone 17 Full Lineup, Sedia untuk Anda
-            </h2>
-            <p className="text-[14px] md:text-[15px] text-white/65 leading-relaxed">
-              Pilih model yang sesuai untuk anda. Mohon hari ini dan naik taraf
-              ke iPhone paling canggih daripada Apple setakat ini.
-            </p>
-          </Reveal>
-
-          <ProductLineupGrid items={lineup} applyLabel="Mohon Sekarang" />
+          <LineupGrid
+            items={lineup}
+            ctaLabel="Mohon Sekarang"
+            eyebrow={lineupCopy?.eyebrow || "Barisan Produk"}
+            heading={lineupCopy?.heading || "iPhone 17 Full Lineup, Sedia untuk Anda"}
+            intro={lineupCopy?.intro || "Pilih model yang sesuai untuk anda. Mohon hari ini dan naik taraf ke iPhone paling canggih daripada Apple setakat ini."}
+          />
         </div>
       </section>
 
