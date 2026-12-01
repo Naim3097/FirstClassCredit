@@ -88,7 +88,7 @@ const homeFAQ = [
   {
     question: "What is the maximum financing margin and tenure?",
     answer:
-      "You can finance up to 90% of the motorcycle\u2019s value for a maximum period of 5 years (60 months). Actual margin depends on your profile and the motorcycle.",
+      "You can finance up to 100%* of the motorcycle\u2019s value for a maximum period of 5 years (60 months). Actual margin depends on your profile and the motorcycle.\n\n*T&C Apply",
   },
   {
     question: "What is the profit rate offered?",

@@ -1,12 +1,14 @@
 /**
  * Applies the client's website comments that live in the CMS rather than in
- * code (rounds R2, Nov 2026, and R3, Dec 2026):
+ * code (rounds R2, Nov 2026, R3 and R4, Dec 2026):
  *
  * - Homepage banners: the new 2560×906 artwork plus the portrait mobile
  *   versions (uploaded from /public if the Media library doesn't have them
  *   yet), the new EN + BM copy, and "*T&C apply" under the motorcycle banner.
- * - Our Impact: "Maximum financing margin" 90% → 100% with a T&C note, and
+ * - Our Impact: "Maximum financing margin" 90% → 100%* with a T&C note, and
  *   the Apple icon becomes the general Smartphone icon.
+ * - FAQs "What is the maximum financing margin and tenure?" and "What is the
+ *   maximum amount financed?": 90% → 100%* plus a "*T&C Apply" line (R4).
  *
  * Dry run by default — it only prints what would change. Add "-- --apply"
  * (both dashes: `payload run` only passes arguments after "--") to write:
@@ -72,9 +74,20 @@ const BANNERS: {
 ];
 
 const MARGIN: Record<Lang, { value: string; note: string }> = {
-  en: { value: "100%", note: "*T&C apply" },
-  ms: { value: "100%", note: "*Tertakluk kepada terma & syarat" },
+  en: { value: "100%*", note: "*T&C apply" },
+  ms: { value: "100%*", note: "*Tertakluk kepada terma & syarat" },
 };
+
+/** FAQ answers that state the margin (R4): 100%* plus a T&C line. */
+const FAQ_MARGIN: { label: string; question: RegExp }[] = [
+  { label: "maximum financing margin and tenure", question: /maximum financing margin and tenure/i },
+  { label: "maximum amount financed", question: /maximum amount financed/i },
+];
+const FAQ_TC_LINE: Record<Lang, string> = {
+  en: "*T&C Apply",
+  ms: "*Tertakluk kepada terma & syarat",
+};
+const FAQ_MARGIN_TEXT = /(up to|sehingga)\s+(?:8\d|9\d|100)\s?%\*?/g;
 
 /** Drops nulls so untranslated BM fields keep falling back to English. */
 function onlyFilled(v: unknown): unknown {
@@ -180,9 +193,8 @@ for (const lang of ["en", "ms"] as Lang[]) {
   const phoneStats = ((phone.stats as Doc[]) ?? []).map((s) => ({ ...s }));
   let touched = false;
 
-  // The margin card: first stat whose value is a percentage of 80–99%.
-  const margin = motoStats.find((s) => /^(8\d|9\d)\s?%$/.test(String(s.value ?? "").trim()))
-    ?? motoStats.find((s) => String(s.value ?? "").trim() === MARGIN[lang].value);
+  // The margin card: the first stat whose value is a percentage of 80–100%.
+  const margin = motoStats.find((s) => /^(8\d|9\d|100)\s?%\*?$/.test(String(s.value ?? "").trim()));
   if (margin) {
     for (const k of ["value", "note"] as const) {
       if ((margin[k] ?? null) !== MARGIN[lang][k]) {
@@ -217,6 +229,68 @@ for (const lang of ["en", "ms"] as Lang[]) {
       depth: 0,
       overrideAccess: true,
     });
+  }
+}
+
+// ── FAQ answers that state the margin (R4) ──────────────────────────────
+type Node = Doc & { children?: Node[]; text?: string; type?: string };
+const textNodes = (n: Node): Node[] =>
+  n.type === "text" ? [n] : (n.children ?? []).flatMap((c) => textNodes(c));
+
+const faqs = await payload.find({
+  collection: "faqs",
+  limit: 1000,
+  depth: 0,
+  locale: "en",
+  overrideAccess: true,
+});
+for (const spec of FAQ_MARGIN) {
+  const doc = faqs.docs.find((f) => spec.question.test(String((f as unknown as Doc).question ?? "")));
+  if (!doc) {
+    console.warn(`! No FAQ "${spec.label}" found — skipped`);
+    continue;
+  }
+  for (const lang of ["en", "ms"] as Lang[]) {
+    const current = (await payload.findByID({
+      collection: "faqs",
+      id: doc.id,
+      locale: lang,
+      fallbackLocale: false as never,
+      depth: 0,
+      overrideAccess: true,
+    })) as unknown as Doc;
+    const answer = current.answer as { root?: Node } | null;
+    if (!answer?.root) continue; // untranslated: keeps falling back to English
+    const next = structuredClone(answer) as { root: Node };
+    const notes: string[] = [];
+    for (const t of textNodes(next.root)) {
+      const replaced = String(t.text ?? "").replace(FAQ_MARGIN_TEXT, "$1 100%*");
+      if (replaced !== t.text) {
+        t.text = replaced;
+        notes.push("100%*");
+      }
+    }
+    const hasTc = textNodes(next.root).some((t) => String(t.text ?? "").trim() === FAQ_TC_LINE[lang]);
+    const firstPara = (next.root.children ?? []).find((c) => c.type === "paragraph");
+    if (!hasTc && firstPara?.children?.[0]) {
+      const para = structuredClone(firstPara);
+      para.children = [{ ...firstPara.children[0], text: FAQ_TC_LINE[lang] }];
+      next.root.children = [...(next.root.children ?? []), para];
+      notes.push(`"${FAQ_TC_LINE[lang]}" line`);
+    }
+    if (notes.length) {
+      changes.push(`FAQ "${spec.label}" (${lang}): ${notes.join(" + ")}`);
+      if (APPLY) {
+        await payload.update({
+          collection: "faqs",
+          id: doc.id,
+          locale: lang,
+          data: { answer: next } as never,
+          depth: 0,
+          overrideAccess: true,
+        });
+      }
+    }
   }
 }
 

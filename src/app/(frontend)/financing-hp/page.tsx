@@ -39,7 +39,7 @@ const hpFAQ = [
   {
     question: "What is the maximum amount financed?",
     answer:
-      "You can finance up to 90% of the motorcycle\u2019s value. Actual margin depends on your profile and the motorcycle.",
+      "You can finance up to 100%* of the motorcycle\u2019s value. Actual margin depends on your profile and the motorcycle.\n\n*T&C Apply",
   },
   {
     question: "What is the profit rate offered?",
@@ -119,7 +119,7 @@ export default async function FinancingHP() {
             Financing Your<br className="hidden sm:block" /> Next Motorcycle, Simplified
           </>
         }
-        body="Fast, flexible, and transparent Hire Purchase financing for new and used motorcycles — up to 100% margin and tenures up to 5 years, fully governed by the Hire Purchase Act 1967."
+        body="Fast, flexible, and transparent Hire Purchase financing for new and used motorcycles — up to 100%* margin and tenures up to 5 years, fully governed by the Hire Purchase Act 1967."
         disclaimer="*T&C apply"
         image="/moped-bike-2.jpg"
         mobileImage="/moped-mobile-view.jpg"
@@ -161,7 +161,8 @@ export default async function FinancingHP() {
                 },
                 {
                   title: "High Margin",
-                  desc: "Finance up to 90% of your motorcycle\u2019s value — new or used.",
+                  desc: "Finance up to 100%* of your motorcycle\u2019s value — new or used.",
+                  note: "*T&C apply",
                   icon: (
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2C76BB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="6" y1="18" x2="18" y2="6" />
@@ -199,6 +200,9 @@ export default async function FinancingHP() {
                   <p className="text-[13.5px] md:text-[14px] text-[var(--text-secondary)] leading-relaxed">
                     {c.desc}
                   </p>
+                  {"note" in c && c.note && (
+                    <p className="mt-2 text-[11.5px] text-[var(--text-secondary)] opacity-80">{c.note}</p>
+                  )}
                 </div>
               ))}
             </StaggerChildren>

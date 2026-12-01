@@ -40,7 +40,7 @@ const hpFAQ = [
   {
     question: "Apakah jumlah maksimum yang boleh dibiayai?",
     answer:
-      "Anda boleh membiayai sehingga 90% daripada nilai motosikal. Margin sebenar bergantung pada profil anda dan motosikal tersebut.",
+      "Anda boleh membiayai sehingga 100%* daripada nilai motosikal. Margin sebenar bergantung pada profil anda dan motosikal tersebut.\n\n*Tertakluk kepada terma & syarat",
   },
   {
     question: "Apakah kadar keuntungan yang ditawarkan?",
@@ -132,7 +132,7 @@ export default async function FinancingHPMs() {
             Membiayai Motosikal<br className="hidden sm:block" /> Baharu Anda, Dipermudahkan
           </>
         }
-        body="Pembiayaan Sewa Beli yang pantas, fleksibel dan telus untuk motosikal baharu dan terpakai — margin sehingga 100% dan tempoh sehingga 5 tahun, tertakluk sepenuhnya di bawah Akta Sewa Beli 1967."
+        body="Pembiayaan Sewa Beli yang pantas, fleksibel dan telus untuk motosikal baharu dan terpakai — margin sehingga 100%* dan tempoh sehingga 5 tahun, tertakluk sepenuhnya di bawah Akta Sewa Beli 1967."
         disclaimer="*Tertakluk kepada terma & syarat"
         image="/moped-bike-2.jpg"
         mobileImage="/moped-mobile-view.jpg"
@@ -174,7 +174,8 @@ export default async function FinancingHPMs() {
                 },
                 {
                   title: "Margin Tinggi",
-                  desc: "Biayai sehingga 90% daripada nilai motosikal anda — baharu atau terpakai.",
+                  desc: "Biayai sehingga 100%* daripada nilai motosikal anda — baharu atau terpakai.",
+                  note: "*Tertakluk kepada terma & syarat",
                   icon: (
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2C76BB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="6" y1="18" x2="18" y2="6" />
@@ -212,6 +213,9 @@ export default async function FinancingHPMs() {
                   <p className="text-[13.5px] md:text-[14px] text-[var(--text-secondary)] leading-relaxed">
                     {c.desc}
                   </p>
+                  {"note" in c && c.note && (
+                    <p className="mt-2 text-[11.5px] text-[var(--text-secondary)] opacity-80">{c.note}</p>
+                  )}
                 </div>
               ))}
             </StaggerChildren>

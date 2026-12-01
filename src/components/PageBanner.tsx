@@ -3,7 +3,9 @@ import { HeroReveal } from "@/components/ScrollAnimations";
 import {
   BANNER_MIN_H,
   PHONE_ART_POSITION,
+  PHONE_ART_SCENE_POSITION,
   PHONE_HERO_ART,
+  PHONE_HERO_ART_SCENE,
   PHONE_HERO_MEDIA,
 } from "@/components/bannerSizing";
 
@@ -71,6 +73,7 @@ export default function PageBanner({
   mobileImage,
   mobilePosition = "center",
   artwork = false,
+  phoneArtView = "subject",
   optimize = true,
 }: {
   eyebrow?: string | null;
@@ -96,16 +99,24 @@ export default function PageBanner({
    * which get a navy fade instead.
    */
   artwork?: boolean;
+  /**
+   * Phones, with portrait artwork: "subject" crops a 4:3 picture to the
+   * person; "scene" shows a square picture with more of the setting.
+   */
+  phoneArtView?: "subject" | "scene";
   /** Use next/image. Turn off for editor-supplied URLs on unknown hosts. */
   optimize?: boolean;
 }) {
   const bg = artwork ? "#253A7D" : "#0d2461";
-  // Phones: the client's portrait mobile artwork when there is one (a 4:3
-  // picture cropped to the subject); otherwise the wide image as a 16:9 strip.
+  // Phones: the client's portrait mobile artwork when there is one (cropped to
+  // the subject or the wider scene); otherwise the wide image as a 16:9 strip.
   const phoneArt = Boolean(artwork && mobileImage);
+  const scene = phoneArt && phoneArtView === "scene";
   const phoneSrc = mobileImage || image;
   const phonePosition = phoneArt
-    ? PHONE_ART_POSITION
+    ? scene
+      ? PHONE_ART_SCENE_POSITION
+      : PHONE_ART_POSITION
     : artwork
       ? "right center"
       : mobilePosition;
@@ -187,7 +198,10 @@ export default function PageBanner({
 
       {/* Phones: the picture follows the copy */}
       {phoneSrc && (
-        <div className={`relative ${phoneArt ? PHONE_HERO_ART : PHONE_HERO_MEDIA}`} aria-hidden>
+        <div
+          className={`relative ${scene ? PHONE_HERO_ART_SCENE : phoneArt ? PHONE_HERO_ART : PHONE_HERO_MEDIA}`}
+          aria-hidden
+        >
           <Layer src={phoneSrc} optimize={optimize} className="" position={phonePosition} />
           <div
             className="absolute inset-0"

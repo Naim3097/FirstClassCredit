@@ -19,7 +19,7 @@ export const motorcycleHomeFAQms: FAQItem[] = [
   {
     question: "Berapakah margin dan tempoh pembiayaan maksimum?",
     answer:
-      "Anda boleh membiayai sehingga 90% daripada nilai motosikal untuk tempoh maksimum 5 tahun (60 bulan). Margin sebenar bergantung pada profil anda dan motosikal tersebut.",
+      "Anda boleh membiayai sehingga 100%* daripada nilai motosikal untuk tempoh maksimum 5 tahun (60 bulan). Margin sebenar bergantung pada profil anda dan motosikal tersebut.\n\n*Tertakluk kepada terma & syarat",
   },
   {
     question: "Apakah kadar keuntungan yang ditawarkan?",

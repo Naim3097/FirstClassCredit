@@ -99,6 +99,7 @@ export default async function SmartphoneFinancing() {
         body="Fast, transparent financing for the latest flagship devices. Enjoy flexible monthly payments for up to 36 months."
         image="/smartphone-page-banner.avif"
         mobileImage="/smartphone-page-banner-mobile.avif"
+        phoneArtView="scene"
         artwork
       >
         <a

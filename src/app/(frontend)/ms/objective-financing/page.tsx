@@ -100,6 +100,7 @@ export default async function SmartphoneFinancingMs() {
         body="Pembiayaan yang pantas dan telus untuk peranti flagship terkini. Nikmati bayaran bulanan yang fleksibel sehingga 36 bulan."
         image="/smartphone-page-banner.avif"
         mobileImage="/smartphone-page-banner-mobile.avif"
+        phoneArtView="scene"
         artwork
       >
         <a

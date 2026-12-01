@@ -61,7 +61,7 @@ const SERVICES: Record<Locale, ImpactService[]> = {
         text: "Driving Malaysians forward with simple, transparent motorcycle HP financing.",
       },
       stats: [
-        { value: "100%", label: "Maximum financing margin", note: "*T&C apply", variant: "navy", icon: "clock" },
+        { value: "100%*", label: "Maximum financing margin", note: "*T&C apply", variant: "navy", icon: "clock" },
         { value: "60", label: "Months maximum tenure", variant: "light", icon: "calendar" },
         { value: "24–48h", label: "Pre-approval turnaround", variant: "light", icon: "bolt" },
         { value: "10%", label: "Fixed interest per annum", variant: "light", icon: "percent" },
@@ -101,7 +101,7 @@ const SERVICES: Record<Locale, ImpactService[]> = {
         text: "Membawa rakyat Malaysia ke hadapan dengan pembiayaan sewa beli motosikal yang mudah dan telus.",
       },
       stats: [
-        { value: "100%", label: "Margin pembiayaan maksimum", note: "*Tertakluk kepada terma & syarat", variant: "navy", icon: "clock" },
+        { value: "100%*", label: "Margin pembiayaan maksimum", note: "*Tertakluk kepada terma & syarat", variant: "navy", icon: "clock" },
         { value: "60", label: "Bulan tempoh maksimum", variant: "light", icon: "calendar" },
         { value: "24–48j", label: "Tempoh pra-kelulusan", variant: "light", icon: "bolt" },
         { value: "10%", label: "Faedah tetap setahun", variant: "light", icon: "percent" },

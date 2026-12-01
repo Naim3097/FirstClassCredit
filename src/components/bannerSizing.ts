@@ -26,5 +26,13 @@ export const PHONE_HERO_ART = "w-full aspect-[4/3] md:hidden";
 /** Crop for the portrait mobile artwork in the 4:3 phone picture. */
 export const PHONE_ART_POSITION = "center 66%";
 
+/**
+ * Phones, "scene" view: a square picture cropped lower, showing more of the
+ * artwork around the subject — e.g. the phone boxes on the table on the
+ * Smartphone page (client comments R4, slide 7).
+ */
+export const PHONE_HERO_ART_SCENE = "w-full aspect-square md:hidden";
+export const PHONE_ART_SCENE_POSITION = "center 81%";
+
 /** Phones: padding around the banner copy, shared by every page banner. */
 export const PHONE_HERO_COPY_PAD = "pt-9 pb-7";
