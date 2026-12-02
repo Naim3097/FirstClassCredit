@@ -64,28 +64,11 @@ import {
   smartphoneFAQms,
   smartphoneResourcesFAQms,
 } from "@/data/smartphoneFAQ.bm";
-
-/**
- * Recursively pull the visible text out of a React node (string, element, or
- * fragment). Prose and list text are preserved; computed components with no
- * text children (e.g. the representative-example table) contribute nothing.
- */
-function extractText(node: unknown): string {
-  if (node == null || typeof node === "boolean") return "";
-  if (typeof node === "string" || typeof node === "number") return String(node);
-  if (Array.isArray(node)) return node.map(extractText).join(" ");
-  if (typeof node === "object" && node !== null && "props" in node) {
-    const props = (node as { props?: { children?: unknown } }).props;
-    return extractText(props?.children);
-  }
-  return "";
-}
-
-/** Split extracted text into paragraphs on blank runs, for richText. */
-function answerToRichText(answer: FAQItem["answer"]) {
-  const text = extractText(answer).replace(/\s+/g, " ").trim();
-  return richText(text || "—");
-}
+import { motorcycleResourcesFAQ } from "@/data/motorcycleResourcesFAQ";
+import { motorcycleResourcesFAQms } from "@/data/motorcycleResourcesFAQ.bm";
+// Keeps paragraphs, lists, links and the representative example (this seed
+// used to flatten every answer into one paragraph of text).
+import { answerToRichText } from "./faqRichText";
 
 type StatRow = {
   value: string;
@@ -808,6 +791,7 @@ async function seed() {
 
   await seedFaqCategory("motorcycle-page", motoFaqEn, motoFaqMs);
   await seedFaqCategory("smartphone-page", smartphoneFAQ, smartphoneFAQms);
+  await seedFaqCategory("resources-motorcycle", motorcycleResourcesFAQ, motorcycleResourcesFAQms);
   await seedFaqCategory("resources-smartphone", smartphoneResourcesFAQ, smartphoneResourcesFAQms);
 
   // ─────────────────────────────────────────────────────────────────────

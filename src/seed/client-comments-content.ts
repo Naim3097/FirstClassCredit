@@ -8,7 +8,12 @@
  * - Our Impact: "Maximum financing margin" 90% → 100%* with a T&C note, and
  *   the Apple icon becomes the general Smartphone icon.
  * - FAQs "What is the maximum financing margin and tenure?" and "What is the
- *   maximum amount financed?": 90% → 100%* plus a "*T&C Apply" line (R4).
+ *   maximum amount financed?": 90% → 100%* plus a "*T&C Apply" line (R4),
+ *   in every FAQ list they appear in.
+ * - Resources page FAQs (Dec 2026): adds the built-in Motorcycle questions the
+ *   CMS never had (the team's own questions keep their place), and restores
+ *   lists, links and the representative example in answers the first seed
+ *   flattened — only where the team hasn't edited them.
  *
  * Dry run by default — it only prints what would change. Add "-- --apply"
  * (both dashes: `payload run` only passes arguments after "--") to write:
@@ -21,6 +26,12 @@
 import path from "path";
 import { getPayload } from "payload";
 import config from "@payload-config";
+import type { FAQItem } from "@/components/FAQAccordion";
+import { motorcycleResourcesFAQ } from "@/data/motorcycleResourcesFAQ";
+import { motorcycleResourcesFAQms } from "@/data/motorcycleResourcesFAQ.bm";
+import { smartphoneResourcesFAQ } from "@/data/smartphoneFAQ";
+import { smartphoneResourcesFAQms } from "@/data/smartphoneFAQ.bm";
+import { answerToRichText, flattenedSeedText, isPlainParagraph, richTextPlain } from "./faqRichText";
 
 type Doc = Record<string, unknown>;
 type Lang = "en" | "ms";
@@ -103,15 +114,29 @@ function onlyFilled(v: unknown): unknown {
 
 const short = (v: unknown) => JSON.stringify(v ?? null).replace(/\\n/g, " ").slice(0, 70);
 
-const payload = await getPayload({ config });
-const changes: string[] = [];
-
 let host = "(not set)";
 try {
   host = new URL(process.env.DATABASE_URI || "").host;
 } catch {}
 console.log(`Target: database ${host}, files on ${process.env.BLOB_READ_WRITE_TOKEN ? "Vercel Blob" : "this computer"}`);
 console.log(APPLY ? "Mode: APPLY (writing changes)\n" : 'Mode: dry run (nothing is written; add "-- --apply")\n');
+
+// On a hosted database, new banner images must go to Vercel Blob: saved on
+// this computer instead, the website couldn't show them.
+const localDb = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
+if (APPLY && !localDb && !process.env.BLOB_READ_WRITE_TOKEN) {
+  console.error(
+    "Stopped: BLOB_READ_WRITE_TOKEN is not set, so new banner images would be saved on this computer instead of Vercel Blob. Add the production token to .env and run again.",
+  );
+  process.exit(1);
+}
+
+// Content only: Payload must not push schema changes from here (outside
+// production it would) — the database structure changes via `npm run migrate`.
+process.env.PAYLOAD_MIGRATING = "true";
+
+const payload = await getPayload({ config });
+const changes: string[] = [];
 
 async function mediaId(file: string, alt: string): Promise<number | string | null> {
   const found = await payload.find({
@@ -232,6 +257,98 @@ for (const lang of ["en", "ms"] as Lang[]) {
   }
 }
 
+// ── Resources page FAQs ─────────────────────────────────────────────────
+// The first seed never stored the Motorcycle list, so once the team added a
+// question of its own (Nov 2026) the page showed only that one. It also
+// flattened answers with lists, links or the representative example into one
+// paragraph. Add the missing built-in questions — the team's own keep their
+// order — and restore answers still exactly as that seed left them.
+const RESOURCES_FAQS: {
+  category: "resources-motorcycle" | "resources-smartphone";
+  en: FAQItem[];
+  ms: FAQItem[];
+}[] = [
+  { category: "resources-motorcycle", en: motorcycleResourcesFAQ, ms: motorcycleResourcesFAQms },
+  { category: "resources-smartphone", en: smartphoneResourcesFAQ, ms: smartphoneResourcesFAQms },
+];
+const sameText = (a: unknown, b: unknown) =>
+  String(a ?? "").replace(/\s+/g, " ").trim() === String(b ?? "").replace(/\s+/g, " ").trim();
+
+for (const list of RESOURCES_FAQS) {
+  const { docs } = await payload.find({
+    collection: "faqs",
+    where: { category: { equals: list.category } },
+    locale: "en",
+    limit: 500,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const isBuiltIn = (question: unknown) => list.en.some((f) => sameText(f.question, question));
+  // Built-in questions take the free order numbers in sequence, around the
+  // team's own questions.
+  const teamOrders = new Set(docs.filter((d) => !isBuiltIn(d.question)).map((d) => d.order ?? 0));
+  let nextOrder = 0;
+  for (let i = 0; i < list.en.length; i++) {
+    while (teamOrders.has(nextOrder)) nextOrder++;
+    const order = nextOrder++;
+    const en = list.en[i];
+    const ms = list.ms[i] as FAQItem | undefined;
+    const doc = docs.find((d) => sameText(d.question, en.question));
+
+    if (!doc) {
+      changes.push(`FAQ ${list.category}: add "${en.question}"`);
+      if (APPLY) {
+        const created = await payload.create({
+          collection: "faqs",
+          locale: "en",
+          data: { category: list.category, order, question: en.question, answer: answerToRichText(en.answer) } as never,
+          depth: 0,
+          overrideAccess: true,
+        });
+        if (ms) {
+          await payload.update({
+            collection: "faqs",
+            id: created.id,
+            locale: "ms",
+            data: { question: ms.question, answer: answerToRichText(ms.answer) } as never,
+            depth: 0,
+            overrideAccess: true,
+          });
+        }
+      }
+      continue;
+    }
+
+    for (const [lang, item] of [["en", en], ["ms", ms]] as [Lang, FAQItem | undefined][]) {
+      if (!item) continue;
+      const current = (await payload.findByID({
+        collection: "faqs",
+        id: doc.id,
+        locale: lang,
+        fallbackLocale: false as never,
+        depth: 0,
+        overrideAccess: true,
+      })) as unknown as Doc;
+      if (!sameText(current.question, item.question)) continue; // reworded by the team
+      if (richTextPlain(current.answer) !== flattenedSeedText(item.answer)) continue; // edited by the team
+      if (!isPlainParagraph(current.answer)) continue; // already has its structure
+      const answer = answerToRichText(item.answer);
+      if (isPlainParagraph(answer)) continue; // a plain answer lost nothing
+      changes.push(`FAQ ${list.category}: restore the formatting of "${en.question}" (${lang})`);
+      if (APPLY) {
+        await payload.update({
+          collection: "faqs",
+          id: doc.id,
+          locale: lang,
+          data: { answer } as never,
+          depth: 0,
+          overrideAccess: true,
+        });
+      }
+    }
+  }
+}
+
 // ── FAQ answers that state the margin (R4) ──────────────────────────────
 type Node = Doc & { children?: Node[]; text?: string; type?: string };
 const textNodes = (n: Node): Node[] =>
@@ -244,12 +361,14 @@ const faqs = await payload.find({
   locale: "en",
   overrideAccess: true,
 });
-for (const spec of FAQ_MARGIN) {
-  const doc = faqs.docs.find((f) => spec.question.test(String((f as unknown as Doc).question ?? "")));
-  if (!doc) {
-    console.warn(`! No FAQ "${spec.label}" found — skipped`);
-    continue;
-  }
+// The same question sits in several lists (homepage, product page,
+// Resources): update every one.
+const marginFaqs = FAQ_MARGIN.flatMap((spec) => {
+  const matches = faqs.docs.filter((f) => spec.question.test(String((f as unknown as Doc).question ?? "")));
+  if (!matches.length) console.warn(`! No FAQ "${spec.label}" found — skipped`);
+  return matches.map((doc) => ({ spec, doc }));
+});
+for (const { spec, doc } of marginFaqs) {
   for (const lang of ["en", "ms"] as Lang[]) {
     const current = (await payload.findByID({
       collection: "faqs",
@@ -279,7 +398,7 @@ for (const spec of FAQ_MARGIN) {
       notes.push(`"${FAQ_TC_LINE[lang]}" line`);
     }
     if (notes.length) {
-      changes.push(`FAQ "${spec.label}" (${lang}): ${notes.join(" + ")}`);
+      changes.push(`FAQ "${spec.label}" [${doc.category}] (${lang}): ${notes.join(" + ")}`);
       if (APPLY) {
         await payload.update({
           collection: "faqs",

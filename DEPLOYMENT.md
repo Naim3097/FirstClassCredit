@@ -210,13 +210,46 @@ admin top bar. Link to it from the navigation or homepage as needed.
 
 ---
 
+## Taking the November–December 2026 update live
+
+This update adds a few CMS fields: a mobile image and small print for each
+homepage banner, small print for the “Our Impact” stats, the smartphone
+**Device Model options** list, and a general Smartphone icon. From an
+up‑to‑date copy of this repository with the production `.env` (step 5,
+including `BLOB_READ_WRITE_TOKEN`):
+
+1. **Add the new fields to the database.** The migration ships with the code:
+
+   ```bash
+   npm run migrate
+   ```
+
+   If it asks about “dev mode”, answer yes: this migration only adds fields.
+   Until it has run, the homepage banners, “Our Impact” and the Apply form
+   settings show their built‑in content, and those admin screens show errors.
+
+2. **Apply the content from the client's comments** (new homepage banners and
+   copy, 100%* with T&C notes, the Smartphone icon, the margin FAQ answers,
+   and the complete Resources page FAQ lists):
+
+   ```bash
+   npx payload run src/seed/client-comments-content.ts
+   npx payload run src/seed/client-comments-content.ts -- --apply
+   ```
+
+   The first command only lists the changes; check that its “Target” line
+   names the production database. The second writes them. It is safe to
+   re‑run, and everything it sets can be edited in `/admin` afterwards.
+
+---
+
 ## Notes & troubleshooting
 
-- **Updates that add CMS fields:** when a code update adds new fields to the
-  CMS, run `npm run migrate:create <short-name>` and then `npm run migrate`
-  against the production database (same `.env` as step 5) before the new code
-  goes live. Until the database is migrated, the affected sections quietly fall
-  back to their built-in content and the admin panel shows errors.
+- **Updates that add CMS fields** ship a migration in `src/migrations/`. Run
+  `npm run migrate` against the production database (same `.env` as step 5)
+  when the update is pushed, ideally before it deploys. Until the database is
+  migrated, the affected sections quietly fall back to their built-in content
+  and the admin panel shows errors.
 
 - **Content updates not showing in production?** Production pages are cached at
   build time. After large content changes, trigger a redeploy in Vercel (or wire

@@ -15,11 +15,20 @@ interface RepresentativeExampleProps {
   note?: string;
 }
 
-const motorcycleRows: Row[] = [
-  { label: "Loan amount", value: "RM10,000" },
-  { label: "Interest rate", value: "10% per annum (flat rate)" },
-  { label: "Tenure", value: "48 months" },
-];
+/** The motorcycle example: what the card shows when no props are passed. */
+export const MOTORCYCLE_EXAMPLE = {
+  title: "Representative Loan Example",
+  rows: [
+    { label: "Loan amount", value: "RM10,000" },
+    { label: "Interest rate", value: "10% per annum (flat rate)" },
+    { label: "Tenure", value: "48 months" },
+  ] as Row[],
+  monthlyLabel: "Monthly instalment",
+  monthly: "RM294",
+  finalLabel: "Final instalment",
+  final: "RM278" as string | null,
+  note: "*Both instalments are inclusive of the transaction fee.",
+};
 
 /**
  * Representative loan example card — mirrors the brand "Representative Loan
@@ -28,13 +37,13 @@ const motorcycleRows: Row[] = [
  */
 export default function RepresentativeExample({
   className = "",
-  title = "Representative Loan Example",
-  rows = motorcycleRows,
-  monthlyLabel = "Monthly instalment",
-  monthly = "RM294",
-  finalLabel = "Final instalment",
-  final = "RM278",
-  note = "*Both instalments are inclusive of the transaction fee.",
+  title = MOTORCYCLE_EXAMPLE.title,
+  rows = MOTORCYCLE_EXAMPLE.rows,
+  monthlyLabel = MOTORCYCLE_EXAMPLE.monthlyLabel,
+  monthly = MOTORCYCLE_EXAMPLE.monthly,
+  finalLabel = MOTORCYCLE_EXAMPLE.finalLabel,
+  final = MOTORCYCLE_EXAMPLE.final,
+  note = MOTORCYCLE_EXAMPLE.note,
 }: RepresentativeExampleProps) {
   return (
     <div
